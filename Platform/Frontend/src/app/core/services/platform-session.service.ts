@@ -1,0 +1,93 @@
+import { Injectable, computed, signal } from '@angular/core';
+import { AuthResponse, BranchSummary, TenantSummary, UserSummary } from '../models/platform.models';
+
+const STORAGE_KEY = 'cashier_platform_session_v1';
+const THEME_KEY = 'cashier_platform_theme';
+
+@Injectable({ providedIn: 'root' })
+export class PlatformSessionService {
+  private readonly sessionState = signal<AuthResponse | null>(this.loadSession());
+  readonly theme = signal<'dark' | 'light'>(this.loadTheme());
+
+  readonly isAuthenticated = computed(() => {
+    const s = this.sessionState();
+    if (!s?.accessToken) return false;
+    return new Date(s.expiresAtUtc).getTime() > Date.now();
+  });
+
+  readonly accessToken = computed(() => this.sessionState()?.accessToken ?? null);
+  readonly user = computed<UserSummary | null>(() => this.sessionState()?.user ?? null);
+  readonly tenant = computed<TenantSummary | null>(() => this.sessionState()?.tenant ?? null);
+  readonly branch = computed<BranchSummary | null>(() => this.sessionState()?.branch ?? null);
+  readonly storeName = computed(() => this.sessionState()?.tenant?.storeName ?? 'cashier');
+
+  saveSession(auth: AuthResponse): void {
+    this.sessionState.set(auth);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(auth));
+    } catch {
+      // Ignore storage quota errors
+    }
+    this.applyDocumentTitle(auth.tenant.storeName);
+  }
+
+  updateTenant(tenant: TenantSummary): void {
+    const current = this.sessionState();
+    if (!current) return;
+    const updated: AuthResponse = { ...current, tenant };
+    this.saveSession(updated);
+  }
+
+  clearSession(): void {
+    this.sessionState.set(null);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    this.applyDocumentTitle(null);
+  }
+
+  toggleTheme(): void {
+    const next = this.theme() === 'dark' ? 'light' : 'dark';
+    this.theme.set(next);
+    document.documentElement.setAttribute('data-theme', next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {
+      // Ignore
+    }
+  }
+
+  applyDocumentTitle(storeName?: string | null): void {
+    document.title = storeName?.trim()
+      ? `${storeName.trim()} | cashier`
+      : 'cashier — منصة إدارة الأنشطة التجارية';
+  }
+
+  private loadSession(): AuthResponse | null {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as AuthResponse;
+      if (!parsed?.accessToken || new Date(parsed.expiresAtUtc).getTime() <= Date.now()) {
+        localStorage.removeItem(STORAGE_KEY);
+        return null;
+      }
+      return parsed;
+    } catch {
+      return null;
+    }
+  }
+
+  private loadTheme(): 'dark' | 'light' {
+    try {
+      const attr = document.documentElement.getAttribute('data-theme');
+      if (attr === 'light' || attr === 'dark') return attr;
+      const stored = localStorage.getItem(THEME_KEY);
+      return stored === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  }
+}
