@@ -42,12 +42,21 @@ public static class DependencyInjection
         // Interceptors
         services.AddScoped<AuditableEntitySaveChangesInterceptor>();
 
+        var isOfflineClient = string.Equals(
+            configuration["Platform:RunMode"],
+            "OfflineClient",
+            StringComparison.OrdinalIgnoreCase);
+
         // Database Configuration - Explicit and Environment-Aware Provider Selection
         // Step 1: Resolve provider explicitly BEFORE any provider-specific configuration
         string dbProvider;
-        if (environment.IsProduction())
+        if (isOfflineClient)
         {
-            // Production MUST always use SQL Server. SQLite is strictly prohibited in Production.
+            dbProvider = "Sqlite";
+        }
+        else if (environment.IsProduction())
+        {
+            // Cloud Production MUST always use SQL Server. SQLite is strictly prohibited in Cloud Production.
             dbProvider = "SqlServer";
         }
         else
@@ -67,8 +76,8 @@ public static class DependencyInjection
             }
             else if (dbProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
             {
-                // Safety Assertion: SQLite is strictly forbidden in Production
-                if (environment.IsProduction())
+                // Safety Assertion: SQLite is strictly forbidden in Cloud Production (allowed in OfflineClient desktop mode)
+                if (environment.IsProduction() && !isOfflineClient)
                 {
                     throw new InvalidOperationException(
                         "SQLite provider is strictly prohibited in Production environment. Production must use SQL Server.");
@@ -77,10 +86,11 @@ public static class DependencyInjection
                 if (string.IsNullOrWhiteSpace(connectionString) || connectionString.Contains("%LocalAppData%", StringComparison.OrdinalIgnoreCase))
                 {
                     var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                    var appDataDir = Path.Combine(localAppData, "YounesPos");
-                    var dataDir = Path.Combine(appDataDir, "data");
+                    var folderName = isOfflineClient ? "CashierPlatform" : "YounesPos";
+                    var dbFileName = isOfflineClient ? "cashier-pos.db" : "pos.db";
+                    var dataDir = Path.Combine(localAppData, folderName, "data");
                     Directory.CreateDirectory(dataDir);
-                    var dbPath = Path.Combine(dataDir, "pos.db");
+                    var dbPath = Path.Combine(dataDir, dbFileName);
                     connectionString = $"Data Source={dbPath}";
                 }
 
@@ -106,17 +116,24 @@ public static class DependencyInjection
 
         // JWT Bearer Authentication Configuration
         var secretKey = configuration["Jwt:SecretKey"];
-        if (environment.IsProduction())
+        if (registerAuthentication)
         {
-            if (string.IsNullOrWhiteSpace(secretKey) || secretKey.Contains("DefaultDevSecretKey") || secretKey.Length < 32)
+            if (environment.IsProduction())
             {
-                throw new InvalidOperationException(
-                    "Insecure or missing JWT SecretKey detected in Production. A strong key (at least 32 characters) must be configured via 'Jwt__SecretKey'.");
+                if (string.IsNullOrWhiteSpace(secretKey) || secretKey.Contains("DefaultDevSecretKey") || secretKey.Length < 32)
+                {
+                    throw new InvalidOperationException(
+                        "Insecure or missing JWT SecretKey detected in Production. A strong key (at least 32 characters) must be configured via 'Jwt__SecretKey'.");
+                }
+            }
+            else
+            {
+                secretKey ??= "YounesPerfumesAndCosmeticsPOSDefaultDevSecretKey20261105!";
             }
         }
         else
         {
-            secretKey ??= "YounesPerfumesAndCosmeticsPOSDefaultDevSecretKey20261105!";
+            secretKey ??= "CashierPlatformManagedAuthKeyPlaceholder32Chars!";
         }
 
         var issuer = configuration["Jwt:Issuer"] ?? "PosSystem.Api";

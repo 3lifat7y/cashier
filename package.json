@@ -1,0 +1,11 @@
+{
+  "name": "cashier-platform-monorepo",
+  "private": true,
+  "workspaces": [
+    "Platform/Frontend"
+  ],
+  "scripts": {
+    "start": "npm run start --workspace=Platform/Frontend",
+    "build": "npm run build:prod --workspace=Platform/Frontend"
+  }
+}

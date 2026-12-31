@@ -46,6 +46,10 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.prod.ts"
+                },
+                {
+                  "replace": "../../Modules/GeneralCashier/Frontend/src/environments/environment.ts",
+                  "with": "../../Modules/GeneralCashier/Frontend/src/environments/environment.offline.ts"
                 }
               ],
               "budgets": [

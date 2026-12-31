@@ -106,17 +106,31 @@ if (enableSwagger)
     });
 }
 
+var isOfflineClient = string.Equals(
+    builder.Configuration["Platform:RunMode"],
+    "OfflineClient",
+    StringComparison.OrdinalIgnoreCase);
+
 app.UseCors("PlatformCors");
 
-if (!app.Environment.IsDevelopment())
+if (!app.Environment.IsDevelopment() && !isOfflineClient)
 {
     app.UseHttpsRedirection();
+}
+
+// Serve bundled Angular SPA when running as a packaged single-origin server or offline desktop app
+var wwwrootPath = Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+var hasBundledSpa = Directory.Exists(wwwrootPath) && File.Exists(Path.Combine(wwwrootPath, "index.html"));
+if (hasBundledSpa)
+{
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
 }
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGet("/", () => Results.Ok(new
+app.MapGet("/api/platform/info", () => Results.Ok(new
 {
     name = builder.Configuration["Platform:Name"] ?? "cashier",
     status = "Online",
@@ -128,7 +142,27 @@ app.MapGet("/", () => Results.Ok(new
     services = "/api/platform/services"
 }));
 
+if (!hasBundledSpa)
+{
+    app.MapGet("/", () => Results.Ok(new
+    {
+        name = builder.Configuration["Platform:Name"] ?? "cashier",
+        status = "Online",
+        runMode = builder.Configuration["Platform:RunMode"] ?? "Cloud",
+        modules = new[] { "GeneralCashier" },
+        timestampUtc = DateTime.UtcNow,
+        documentation = "/swagger",
+        health = "/api/platform/health",
+        services = "/api/platform/services"
+    }));
+}
+
 app.MapControllers();
+
+if (hasBundledSpa)
+{
+    app.MapFallbackToFile("index.html");
+}
 
 using (var scope = app.Services.CreateScope())
 {

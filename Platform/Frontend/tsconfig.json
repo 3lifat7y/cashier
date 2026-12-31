@@ -16,7 +16,10 @@
     "target": "ES2022",
     "module": "ES2022",
     "paths": {
-      "@modules/general-cashier/*": ["../../Modules/GeneralCashier/Frontend/src/app/*"]
+      "@modules/general-cashier/*": ["../../Modules/GeneralCashier/Frontend/src/app/*"],
+      "@angular/*": ["../../node_modules/@angular/*"],
+      "rxjs": ["../../node_modules/rxjs"],
+      "rxjs/*": ["../../node_modules/rxjs/*"]
     }
   },
   "angularCompilerOptions": {
