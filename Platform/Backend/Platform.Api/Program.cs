@@ -4,6 +4,7 @@ using CashierPlatform.Api.Modules;
 using CashierPlatform.Core;
 using CashierPlatform.Core.Persistence;
 using CashierPlatform.Core.Services;
+using CashierPlatform.Core.Sync;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
@@ -26,6 +27,7 @@ builder.Services.AddPlatformCore(builder.Configuration, builder.Environment);
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration, builder.Environment, registerAuthentication: false);
 builder.Services.AddScoped<ITenantModuleProvisioner, GeneralCashierTenantProvisioner>();
+builder.Services.AddScoped<ISyncEngine, GeneralCashierSyncService>();
 
 builder.Services.AddResponseCompression(options =>
 {

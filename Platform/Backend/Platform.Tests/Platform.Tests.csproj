@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Platform.Core\Platform.Core.csproj" />
+    <ProjectReference Include="..\Platform.Api\Platform.Api.csproj" />
   </ItemGroup>
 
 </Project>

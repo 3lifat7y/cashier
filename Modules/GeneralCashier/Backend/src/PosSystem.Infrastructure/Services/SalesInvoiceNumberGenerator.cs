@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.Configuration;
 using PosSystem.Application.Common.Interfaces;
 using PosSystem.Application.Features.Pos.Queries.GetSimpleReceipt;
 using PosSystem.Infrastructure.Persistence;
@@ -7,17 +9,25 @@ using PosSystem.Infrastructure.Persistence;
 namespace PosSystem.Infrastructure.Services;
 
 /// <summary>
-/// Generates formatted, sequence-based sales invoice numbers (e.g. INV-20261105-0001).
-/// Backed by SQL Server sequence in production, with in-memory fallback for isolated testing.
+/// Generates formatted, sequence-based sales invoice numbers (e.g. INV-20261105-0001,
+/// or device-prefixed INV-D01-20261105-0001 when running offline sync clients).
+/// Backed by SQL Server sequence in production, with safe fallback for SQLite/InMemory.
 /// </summary>
 public class SalesInvoiceNumberGenerator : ISalesInvoiceNumberGenerator
 {
     private readonly ApplicationDbContext _context;
+    private readonly IConfiguration? _configuration;
+    private readonly IHttpContextAccessor? _httpContextAccessor;
     private static readonly object _lock = new();
 
-    public SalesInvoiceNumberGenerator(ApplicationDbContext context)
+    public SalesInvoiceNumberGenerator(
+        ApplicationDbContext context,
+        IConfiguration? configuration = null,
+        IHttpContextAccessor? httpContextAccessor = null)
     {
         _context = context;
+        _configuration = configuration;
+        _httpContextAccessor = httpContextAccessor;
     }
 
     public async Task<string> GenerateInvoiceNumberAsync(CancellationToken cancellationToken = default)
@@ -25,6 +35,10 @@ public class SalesInvoiceNumberGenerator : ISalesInvoiceNumberGenerator
         var cairoZone = GetSimpleReceiptQueryHandler.GetCairoTimeZone();
         var cairoNow = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, cairoZone);
         var datePrefix = cairoNow.ToString("yyyyMMdd");
+        var deviceCode = ResolveDeviceCode();
+        var prefix = string.IsNullOrWhiteSpace(deviceCode)
+            ? $"INV-{datePrefix}-"
+            : $"INV-{deviceCode}-{datePrefix}-";
 
         long seqValue;
 
@@ -48,19 +62,20 @@ public class SalesInvoiceNumberGenerator : ISalesInvoiceNumberGenerator
         }
         else
         {
-            // InMemory provider fallback for testing
+            // SQLite / InMemory fallback with device-code prefix for collision-free offline invoicing
             lock (_lock)
             {
                 var existingInvoices = _context.SalesInvoices
-                    .Where(i => i.InvoiceNumber.StartsWith($"INV-{datePrefix}-"))
+                    .IgnoreQueryFilters()
+                    .Where(i => i.InvoiceNumber.StartsWith(prefix))
                     .Select(i => i.InvoiceNumber)
                     .ToList();
 
                 long maxSeq = 0;
                 foreach (var invNum in existingInvoices)
                 {
-                    var parts = invNum.Split('-');
-                    if (parts.Length == 3 && long.TryParse(parts[2], out var parsed) && parsed > maxSeq)
+                    var lastSegment = invNum.Split('-').LastOrDefault();
+                    if (long.TryParse(lastSegment, out var parsed) && parsed > maxSeq)
                     {
                         maxSeq = parsed;
                     }
@@ -70,6 +85,22 @@ public class SalesInvoiceNumberGenerator : ISalesInvoiceNumberGenerator
             }
         }
 
-        return $"INV-{datePrefix}-{seqValue:D4}";
+        return $"{prefix}{seqValue:D4}";
+    }
+
+    private string? ResolveDeviceCode()
+    {
+        var headerCode = _httpContextAccessor?.HttpContext?.Request.Headers["X-Device-Code"].FirstOrDefault();
+        var raw = !string.IsNullOrWhiteSpace(headerCode)
+            ? headerCode
+            : _configuration?["Sync:DeviceCode"];
+
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            return null;
+        }
+
+        var cleaned = new string(raw.Trim().ToUpperInvariant().Where(char.IsLetterOrDigit).ToArray());
+        return string.IsNullOrWhiteSpace(cleaned) ? null : cleaned;
     }
 }
