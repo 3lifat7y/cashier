@@ -102,6 +102,29 @@ public class PlatformAdminTests : IDisposable
             new SubmitManualPaymentDto(proPlan.Id, manualMethod.Id, "INSTA-9988", "تم التحويل", "receipt.png", null));
         payment.Status.Should().Be(PaymentStatuses.Pending);
 
+        // Login while Pending (with no active sub) routes to /subscription-pending
+        var expiredSub = await _db.TenantSubscriptions.FirstAsync(s => s.TenantId == reg.Tenant.Id && s.IsCurrent);
+        expiredSub.Status = SubscriptionStatuses.Expired;
+        expiredSub.ExpiresAtUtc = DateTime.UtcNow.AddDays(-1);
+        await _db.SaveChangesAsync();
+
+        var pendingLogin = await _authService.LoginAsync(new LoginRequest("01011223344", "Pass1234!"));
+        pendingLogin.RedirectRoute.Should().Be("/subscription-pending");
+        pendingLogin.LastPaymentStatus.Should().Be(PaymentStatuses.Pending);
+        pendingLogin.HasActiveSubscription.Should().BeFalse();
+
+        // Rejected receipt test
+        var badPayment = await _adminService.SubmitManualPaymentAsync(
+            reg.Tenant.Id,
+            new SubmitManualPaymentDto(proPlan.Id, manualMethod.Id, "BAD-0001", null, "blurry.png", null));
+        await _adminService.ReviewPaymentAsync(
+            badPayment.Id, adminLogin.User.Id, new ReviewPaymentRequest(false, "صورة الإيصال غير واضحة"));
+
+        var rejectedLogin = await _authService.LoginAsync(new LoginRequest("01011223344", "Pass1234!"));
+        rejectedLogin.RedirectRoute.Should().Be("/subscription-rejected");
+        rejectedLogin.LastPaymentStatus.Should().Be(PaymentStatuses.Rejected);
+        rejectedLogin.LastPaymentNote.Should().Be("صورة الإيصال غير واضحة");
+
         var overviewBefore = await _adminService.GetOverviewAsync();
         overviewBefore.PendingPaymentsCount.Should().Be(1);
         overviewBefore.TotalRevenue.Should().Be(0m);
@@ -109,6 +132,10 @@ public class PlatformAdminTests : IDisposable
         var reviewed = await _adminService.ReviewPaymentAsync(
             payment.Id, adminLogin.User.Id, new ReviewPaymentRequest(true, "تم التحقق من التحويل"));
         reviewed.Status.Should().Be(PaymentStatuses.Approved);
+
+        var approvedLogin = await _authService.LoginAsync(new LoginRequest("01011223344", "Pass1234!"));
+        approvedLogin.RedirectRoute.Should().Be("/cashier");
+        approvedLogin.HasActiveSubscription.Should().BeTrue();
 
         var overviewAfter = await _adminService.GetOverviewAsync();
         overviewAfter.ActiveSubscriptions.Should().Be(1);

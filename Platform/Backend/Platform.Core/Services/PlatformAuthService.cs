@@ -184,6 +184,9 @@ public class PlatformAuthService : IPlatformAuthService
         var service = ServiceCatalog.FindByKey(user.Tenant.BusinessType);
         var hasActiveSub = false;
         string routePrefix;
+        string lastPaymentStatus = "None";
+        string? lastPaymentNote = null;
+        string? lastPaymentPlanName = null;
 
         if (user.Role == PlatformRoles.SuperAdmin)
         {
@@ -197,14 +200,41 @@ public class PlatformAuthService : IPlatformAuthService
                 .AsNoTracking()
                 .FirstOrDefaultAsync(s => s.TenantId == user.TenantId && s.IsCurrent, cancellationToken);
 
+            var latestPayment = await _db.SubscriptionPayments
+                .AsNoTracking()
+                .Include(p => p.Plan)
+                .Where(p => p.TenantId == user.TenantId)
+                .OrderByDescending(p => p.CreatedAtUtc)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (latestPayment is not null)
+            {
+                lastPaymentStatus = latestPayment.Status;
+                lastPaymentNote = latestPayment.AdminNotes;
+                lastPaymentPlanName = latestPayment.Plan.NameAr;
+            }
+
             hasActiveSub = currentSub is not null && (
                 (currentSub.Status == SubscriptionStatuses.Active && currentSub.ExpiresAtUtc > now) ||
                 (currentSub.Status == SubscriptionStatuses.Trial && currentSub.ExpiresAtUtc > now) ||
                 (currentSub.Status == SubscriptionStatuses.GracePeriod && (!currentSub.GraceEndsAtUtc.HasValue || currentSub.GraceEndsAtUtc.Value > now)));
 
-            routePrefix = hasActiveSub
-                ? (service?.RoutePrefix ?? "/cashier")
-                : "/plans";
+            if (hasActiveSub)
+            {
+                routePrefix = service?.RoutePrefix ?? "/cashier";
+            }
+            else if (latestPayment?.Status == PaymentStatuses.Pending)
+            {
+                routePrefix = "/subscription-pending";
+            }
+            else if (latestPayment?.Status == PaymentStatuses.Rejected)
+            {
+                routePrefix = "/subscription-rejected";
+            }
+            else
+            {
+                routePrefix = "/plans";
+            }
         }
 
         var extraClaims = await RunProvisionerAsync(user.Tenant.BusinessType, p => p.GetUserClaimsAsync(user.Tenant, user, cancellationToken));
@@ -219,7 +249,10 @@ public class PlatformAuthService : IPlatformAuthService
                 ? new BranchSummaryDto(branch.Id, branch.Name, branch.Code, branch.IsMainBranch)
                 : new BranchSummaryDto(Guid.Empty, "الفرع الرئيسي", "MAIN", true),
             RedirectRoute: routePrefix,
-            HasActiveSubscription: hasActiveSub);
+            HasActiveSubscription: hasActiveSub,
+            LastPaymentStatus: lastPaymentStatus,
+            LastPaymentNote: lastPaymentNote,
+            LastPaymentPlanName: lastPaymentPlanName);
     }
 
     public async Task<TenantSummaryDto> GetTenantSummaryAsync(Guid tenantId, CancellationToken cancellationToken = default)

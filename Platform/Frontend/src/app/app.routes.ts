@@ -36,6 +36,18 @@ export const routes: Routes = [
     redirectTo: 'plans',
     pathMatch: 'full',
   },
+  {
+    path: 'subscription-pending',
+    canActivate: [platformAuthGuard],
+    loadComponent: () =>
+      import('./features/plans/subscription-pending.component').then((m) => m.SubscriptionPendingComponent),
+  },
+  {
+    path: 'subscription-rejected',
+    canActivate: [platformAuthGuard],
+    loadComponent: () =>
+      import('./features/plans/subscription-rejected.component').then((m) => m.SubscriptionRejectedComponent),
+  },
 
   // Super Admin Console (Dashboard, Users & Cards, Plans, Payments, Lifecycle, Settings)
   {

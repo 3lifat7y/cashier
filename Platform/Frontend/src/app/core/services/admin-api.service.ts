@@ -186,6 +186,26 @@ export class AdminApiService {
     return this.http.get<TenantSubscription | null>(`${this.base}/tenants/me/subscription`);
   }
 
+  getMyAccessState(): Observable<{
+    hasActiveSubscription: boolean;
+    redirectRoute: string;
+    lastPaymentStatus: string;
+    lastPaymentNote?: string | null;
+    lastPaymentPlanName?: string | null;
+    currentPlanName?: string | null;
+    subscriptionStatus?: string | null;
+  }> {
+    return this.http.get<{
+      hasActiveSubscription: boolean;
+      redirectRoute: string;
+      lastPaymentStatus: string;
+      lastPaymentNote?: string | null;
+      lastPaymentPlanName?: string | null;
+      currentPlanName?: string | null;
+      subscriptionStatus?: string | null;
+    }>(`${this.base}/tenants/me/access-state`);
+  }
+
   activateTrial(planId?: string): Observable<TenantSubscription> {
     return this.http.post<TenantSubscription>(`${this.base}/tenants/me/subscribe/trial`, { planId: planId ?? null });
   }
@@ -267,6 +287,10 @@ export class AdminApiService {
 
   getProofUrl(paymentId: string): string {
     return `${this.admin}/payments/${paymentId}/proof`;
+  }
+
+  downloadProofBlob(paymentId: string): Observable<Blob> {
+    return this.http.get(`${this.admin}/payments/${paymentId}/proof`, { responseType: 'blob' });
   }
 
   getSettings(): Observable<GeneralSettings> {

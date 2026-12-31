@@ -411,11 +411,12 @@ export class PlansPageComponent implements OnInit {
       next: (payment) => {
         this.busy.set(false);
         this.pendingPayment.set(payment);
+        this.session.updatePaymentState('Pending', null, payment.planNameAr, false);
         this.selectedPlan.set(null);
         this.referenceNumber = '';
         this.customerNotes = '';
         this.proofFile = null;
-        this.notice.set('تم إرسال طلب الدفع وإثبات التحويل بنجاح! سيتم تفعيل باقتك وفتح الكاشير فور موافقة مدير المنصة.');
+        this.router.navigateByUrl('/subscription-pending');
       },
       error: (err) => {
         this.busy.set(false);

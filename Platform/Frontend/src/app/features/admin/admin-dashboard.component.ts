@@ -15,7 +15,7 @@ import {
 } from '../../core/services/admin-api.service';
 import { PlatformSessionService } from '../../core/services/platform-session.service';
 
-type AdminTab = 'dashboard' | 'users' | 'plans' | 'payments' | 'settings';
+type AdminTab = 'dashboard' | 'requests' | 'users' | 'plans' | 'payments' | 'settings';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -72,7 +72,7 @@ type AdminTab = 'dashboard' | 'users' | 'plans' | 'payments' | 'settings';
               [class.border-[var(--border-color)]]="activeTab() !== tab.key"
             >
               {{ tab.label }}
-              @if (tab.key === 'payments' && (overview()?.pendingPaymentsCount ?? 0) > 0) {
+              @if (tab.key === 'requests' && (overview()?.pendingPaymentsCount ?? 0) > 0) {
                 <span class="mr-1.5 px-1.5 py-0.5 rounded-full bg-[var(--accent-pear)] text-[#000000] text-[11px] font-bold">
                   {{ overview()?.pendingPaymentsCount }}
                 </span>
@@ -133,10 +133,10 @@ type AdminTab = 'dashboard' | 'users' | 'plans' | 'payments' | 'settings';
               </div>
               <button
                 type="button"
-                (click)="switchTab('payments')"
+                (click)="switchTab('requests')"
                 class="px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold"
               >
-                مراجعة ({{ ov.pendingPaymentsCount }})
+                طلبات الاشتراك ({{ ov.pendingPaymentsCount }})
               </button>
             </div>
 
@@ -344,7 +344,86 @@ type AdminTab = 'dashboard' | 'users' | 'plans' | 'payments' | 'settings';
           </section>
         }
 
-        <!-- ================= 5. PAYMENT METHODS + MANUAL PROOF REVIEW ================= -->
+        <!-- ================= 5A. SUBSCRIPTION REQUESTS (طلبات الاشتراك) ================= -->
+        @if (activeTab() === 'requests') {
+          <section class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-bold text-lg">طلبات الاشتراك ومراجعة الإيصالات</h2>
+                <p class="text-xs text-[var(--text-muted)]">قبول الإيصال يفعّل الباقة مباشرةً للعميل، والرفض يمنعه من الدخول مع عرض سبب الرفض</p>
+              </div>
+              <select [(ngModel)]="paymentFilter" (change)="loadPayments()" class="px-3 py-1.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-card)] text-xs">
+                <option value="Pending">معلّق</option>
+                <option value="Approved">مقبول</option>
+                <option value="Rejected">مرفوض</option>
+                <option value="">الكل</option>
+              </select>
+            </div>
+
+            <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-card)] overflow-x-auto">
+              <table class="w-full text-xs text-right min-w-[760px]">
+                <thead>
+                  <tr class="border-b border-[var(--border-color)] bg-[var(--surface-mist)]">
+                    <th class="p-3">المتجر</th>
+                    <th class="p-3">الباقة</th>
+                    <th class="p-3">المبلغ</th>
+                    <th class="p-3">الطريقة / المرجع</th>
+                    <th class="p-3">الإيصال</th>
+                    <th class="p-3">الحالة</th>
+                    <th class="p-3">ملاحظات / قرار</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border-color)]">
+                  @for (pay of payments(); track pay.id) {
+                    <tr>
+                      <td class="p-3 font-bold">{{ pay.storeName }}</td>
+                      <td class="p-3">{{ pay.planNameAr }}</td>
+                      <td class="p-3 font-mono font-bold">{{ pay.amount | number:'1.0-2' }} {{ pay.currency }}</td>
+                      <td class="p-3">
+                        <div>{{ pay.paymentMethodNameAr || pay.flowType }}</div>
+                        @if (pay.referenceNumber) {
+                          <div class="font-mono text-[var(--text-muted)]">{{ pay.referenceNumber }}</div>
+                        }
+                      </td>
+                      <td class="p-3">
+                        @if (pay.hasProof) {
+                          <button type="button" (click)="openProof(pay.id)" class="text-[#2B6CA3] underline font-semibold">
+                            عرض {{ pay.proofFileName || 'الإيصال' }}
+                          </button>
+                        } @else {
+                          <span class="text-[var(--text-muted)]">بدون ملف</span>
+                        }
+                      </td>
+                      <td class="p-3">
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold" [class.bg-[var(--accent-pear)]]="pay.status === 'Pending'" [class.text-[#000000]]="pay.status === 'Pending'" [class.bg-[#DCFCE7]]="pay.status === 'Approved'" [class.text-[#14532D]]="pay.status === 'Approved'" [class.bg-[#FEE2E2]]="pay.status === 'Rejected'" [class.text-[#7F1D1D]]="pay.status === 'Rejected'">
+                          {{ pay.status === 'Pending' ? 'بانتظار الموافقة' : (pay.status === 'Approved' ? 'مقبول' : 'مرفوض') }}
+                        </span>
+                      </td>
+                      <td class="p-3">
+                        @if (pay.status === 'Pending') {
+                          <div class="flex items-center gap-1.5">
+                            <button type="button" (click)="reviewPayment(pay, true)" class="px-2.5 py-1.5 rounded-lg bg-[#16A34A] text-white font-bold">
+                              قبول وتفعيل
+                            </button>
+                            <button type="button" (click)="openRejectModal(pay)" class="px-2.5 py-1.5 rounded-lg bg-[#FEE2E2] text-[#7F1D1D] font-bold">
+                              رفض
+                            </button>
+                          </div>
+                        } @else {
+                          <div class="text-[var(--text-muted)]">{{ pay.adminNotes || (pay.reviewedAtUtc | date:'yyyy-MM-dd') }}</div>
+                        }
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="7" class="p-8 text-center text-[var(--text-muted)]">لا توجد طلبات اشتراك حالياً.</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+
+        <!-- ================= 5B. PAYMENT METHODS ================= -->
         @if (activeTab() === 'payments') {
           <section class="space-y-6">
             <!-- Payment Methods -->
@@ -724,6 +803,38 @@ type AdminTab = 'dashboard' | 'users' | 'plans' | 'payments' | 'settings';
           </div>
         </div>
       }
+
+      <!-- ================= REJECT RECEIPT MODAL ================= -->
+      @if (rejectingPayment(); as rp) {
+        <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" (click)="rejectingPayment.set(null)">
+          <div class="w-full max-w-md rounded-2xl border border-[var(--border-color)] bg-[var(--surface-card)] p-5 space-y-3 text-xs" (click)="$event.stopPropagation()">
+            <h3 class="font-bold text-base text-[#7F1D1D]">رفض إيصال «{{ rp.storeName }}»</h3>
+            <p class="text-[var(--text-secondary)]">اكتب سبب الرفض ليظهر للعميل عند تسجيل الدخول:</p>
+            <textarea rows="3" [(ngModel)]="rejectReason" placeholder="مثال: صورة الإيصال غير واضحة أو المبلغ غير مطابق" class="w-full px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)]"></textarea>
+            <div class="flex justify-end gap-2">
+              <button type="button" (click)="rejectingPayment.set(null)" class="px-4 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)]">إلغاء</button>
+              <button type="button" (click)="confirmReject()" class="px-4 py-2 rounded-xl bg-[#DC2626] text-white font-bold">تأكيد الرفض</button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- ================= PROOF PREVIEW MODAL ================= -->
+      @if (proofPreviewUrl(); as pUrl) {
+        <div class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" (click)="closeProofPreview()">
+          <div class="w-full max-w-3xl max-h-[90vh] overflow-auto rounded-2xl border border-[var(--border-color)] bg-[var(--surface-card)] p-4 space-y-3" (click)="$event.stopPropagation()">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm">معاينة إيصال التحويل</span>
+              <button type="button" (click)="closeProofPreview()" class="px-3 py-1 rounded-lg border border-[var(--border-color)] bg-[var(--surface-muted)] text-xs">إغلاق</button>
+            </div>
+            @if (proofIsPdf()) {
+              <iframe [src]="pUrl" class="w-full h-[70vh] rounded-xl border border-[var(--border-color)]"></iframe>
+            } @else {
+              <img [src]="pUrl" alt="إيصال التحويل" class="max-w-full max-h-[75vh] mx-auto rounded-xl border border-[var(--border-color)]" />
+            }
+          </div>
+        </div>
+      }
     </div>
   `,
 })
@@ -734,9 +845,10 @@ export class AdminDashboardComponent implements OnInit {
 
   readonly tabs: Array<{ key: AdminTab; label: string }> = [
     { key: 'dashboard', label: 'لوحة التحكم' },
+    { key: 'requests', label: 'طلبات الاشتراك' },
     { key: 'users', label: 'المستخدمين والمتاجر' },
     { key: 'plans', label: 'الباقات والأسعار' },
-    { key: 'payments', label: 'طرق الدفع والمراجعة' },
+    { key: 'payments', label: 'طرق الدفع' },
     { key: 'settings', label: 'الإعدادات العامة' },
   ];
 
@@ -774,6 +886,11 @@ export class AdminDashboardComponent implements OnInit {
   readonly editingMethodId = signal<string | null>(null);
   methodForm = { code: '', nameAr: '', flowType: 'Manual' as 'Manual' | 'Automatic', instructionsAr: '', gatewayProvider: '', accountInfo: '', sortOrder: 1, isActive: true };
 
+  readonly rejectingPayment = signal<SubscriptionPayment | null>(null);
+  rejectReason = '';
+  readonly proofPreviewUrl = signal<string | null>(null);
+  readonly proofIsPdf = signal(false);
+
   ngOnInit(): void {
     this.session.applyDocumentTitle('إدارة المنصة');
     this.loadOverview();
@@ -784,6 +901,7 @@ export class AdminDashboardComponent implements OnInit {
     this.activeTab.set(tab);
     this.error.set(null);
     if (tab === 'dashboard') this.loadOverview();
+    if (tab === 'requests') this.loadPayments();
     if (tab === 'users') { this.loadUsers(); this.loadPlans(); }
     if (tab === 'plans') this.loadPlans();
     if (tab === 'payments') { this.loadPaymentMethods(); this.loadPayments(); }
@@ -951,10 +1069,11 @@ export class AdminDashboardComponent implements OnInit {
     });
   }
 
-  reviewPayment(pay: SubscriptionPayment, approve: boolean): void {
-    this.api.reviewPayment(pay.id, approve, approve ? 'تمت الموافقة من لوحة الأدمن' : 'تم الرفض من لوحة الأدمن').subscribe({
+  reviewPayment(pay: SubscriptionPayment, approve: boolean, customNote?: string): void {
+    const note = customNote ?? (approve ? 'تمت الموافقة من لوحة الأدمن' : 'تم رفض الإيصال من لوحة الأدمن');
+    this.api.reviewPayment(pay.id, approve, note).subscribe({
       next: () => {
-        this.notice.set(approve ? 'تمت الموافقة وتفعيل/تجديد الاشتراك.' : 'تم رفض طلب الدفع.');
+        this.notice.set(approve ? 'تم قبول الإيصال وتفعيل/تجديد الاشتراك.' : 'تم رفض الإيصال وإرسال السبب للعميل.');
         this.loadPayments();
         this.loadOverview();
       },
@@ -962,8 +1081,33 @@ export class AdminDashboardComponent implements OnInit {
     });
   }
 
+  openRejectModal(pay: SubscriptionPayment): void {
+    this.rejectReason = '';
+    this.rejectingPayment.set(pay);
+  }
+
+  confirmReject(): void {
+    const pay = this.rejectingPayment();
+    if (!pay) return;
+    this.rejectingPayment.set(null);
+    this.reviewPayment(pay, false, this.rejectReason.trim() || 'لم تتم الموافقة على الإيصال المرفوع.');
+  }
+
   openProof(paymentId: string): void {
-    window.open(this.api.getProofUrl(paymentId), '_blank');
+    this.api.downloadProofBlob(paymentId).subscribe({
+      next: (blob) => {
+        this.closeProofPreview();
+        this.proofIsPdf.set(blob.type === 'application/pdf');
+        this.proofPreviewUrl.set(URL.createObjectURL(blob));
+      },
+      error: () => this.error.set('تعذّر تحميل ملف الإيصال.'),
+    });
+  }
+
+  closeProofPreview(): void {
+    const cur = this.proofPreviewUrl();
+    if (cur) URL.revokeObjectURL(cur);
+    this.proofPreviewUrl.set(null);
   }
 
   saveSettings(): void {

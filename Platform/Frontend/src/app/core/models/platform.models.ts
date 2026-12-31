@@ -78,4 +78,7 @@ export interface AuthResponse {
   branch: BranchSummary;
   redirectRoute: string;
   hasActiveSubscription?: boolean;
+  lastPaymentStatus?: 'None' | 'Pending' | 'Approved' | 'Rejected' | string;
+  lastPaymentNote?: string | null;
+  lastPaymentPlanName?: string | null;
 }

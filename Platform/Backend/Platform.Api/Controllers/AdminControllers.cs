@@ -55,6 +55,15 @@ public class PlatformCatalogController : ControllerBase
         return Ok(sub);
     }
 
+    [HttpGet("tenants/me/access-state")]
+    [Authorize]
+    public async Task<IActionResult> GetMyAccessState(CancellationToken cancellationToken)
+    {
+        if (!_currentTenant.TenantId.HasValue) return Unauthorized();
+        var state = await _adminService.GetTenantAccessStateAsync(_currentTenant.TenantId.Value, cancellationToken);
+        return Ok(state);
+    }
+
     [HttpPost("tenants/me/subscribe/trial")]
     [Authorize]
     public async Task<IActionResult> ActivateTrial([FromBody] ActivateTrialRequest? request, CancellationToken cancellationToken)

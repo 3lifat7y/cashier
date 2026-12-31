@@ -72,7 +72,19 @@ public sealed record AuthResponse(
     TenantSummaryDto Tenant,
     BranchSummaryDto Branch,
     string RedirectRoute,
-    bool HasActiveSubscription = false);
+    bool HasActiveSubscription = false,
+    string LastPaymentStatus = "None",
+    string? LastPaymentNote = null,
+    string? LastPaymentPlanName = null);
+
+public sealed record TenantAccessStateDto(
+    bool HasActiveSubscription,
+    string RedirectRoute,
+    string LastPaymentStatus,
+    string? LastPaymentNote,
+    string? LastPaymentPlanName,
+    string? CurrentPlanName,
+    string? SubscriptionStatus);
 
 public sealed record SyncDeviceDto(
     Guid Id,

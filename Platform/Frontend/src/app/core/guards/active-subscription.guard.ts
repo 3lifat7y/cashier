@@ -14,5 +14,13 @@ export const activeSubscriptionGuard: CanActivateFn = () => {
     return true;
   }
 
+  const paymentStatus = session.lastPaymentStatus();
+  if (paymentStatus === 'Pending') {
+    return router.createUrlTree(['/subscription-pending']);
+  }
+  if (paymentStatus === 'Rejected') {
+    return router.createUrlTree(['/subscription-rejected']);
+  }
+
   return router.createUrlTree(['/plans']);
 };

@@ -27,6 +27,36 @@ export class PlatformSessionService {
     return s.hasActiveSubscription === true;
   });
 
+  readonly lastPaymentStatus = computed(() => this.sessionState()?.lastPaymentStatus ?? 'None');
+  readonly lastPaymentNote = computed(() => this.sessionState()?.lastPaymentNote ?? null);
+  readonly lastPaymentPlanName = computed(() => this.sessionState()?.lastPaymentPlanName ?? null);
+  readonly approvalBannerDismissed = signal(false);
+
+  readonly showApprovalBanner = computed(() =>
+    this.isAuthenticated() &&
+    this.hasActiveSubscription() &&
+    this.lastPaymentStatus() === 'Approved' &&
+    !this.approvalBannerDismissed() &&
+    this.user()?.role !== 'SuperAdmin',
+  );
+
+  dismissApprovalBanner(): void {
+    this.approvalBannerDismissed.set(true);
+  }
+
+  updatePaymentState(status: string, note?: string | null, planName?: string | null, hasActive?: boolean): void {
+    const current = this.sessionState();
+    if (!current) return;
+    this.approvalBannerDismissed.set(false);
+    this.saveSession({
+      ...current,
+      hasActiveSubscription: hasActive ?? current.hasActiveSubscription,
+      lastPaymentStatus: status,
+      lastPaymentNote: note ?? null,
+      lastPaymentPlanName: planName ?? current.lastPaymentPlanName,
+    });
+  }
+
   markSubscriptionActive(): void {
     const current = this.sessionState();
     if (!current) return;

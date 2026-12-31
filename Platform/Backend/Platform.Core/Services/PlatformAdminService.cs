@@ -18,6 +18,7 @@ public interface IPlatformAdminService
     Task<GeneralSettingsDto> GetGeneralSettingsAsync(CancellationToken cancellationToken = default);
     Task<IReadOnlyList<BusinessTypeConfigDto>> GetBusinessTypesAsync(CancellationToken cancellationToken = default);
     Task<TenantSubscriptionDto?> GetCurrentTenantSubscriptionAsync(Guid tenantId, CancellationToken cancellationToken = default);
+    Task<TenantAccessStateDto> GetTenantAccessStateAsync(Guid tenantId, CancellationToken cancellationToken = default);
     Task<TenantSubscriptionDto> ActivateTrialAsync(Guid tenantId, Guid? planId, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<SubscriptionPaymentDto>> GetTenantPaymentsAsync(Guid tenantId, CancellationToken cancellationToken = default);
     Task<SubscriptionPaymentDto> SubmitManualPaymentAsync(Guid tenantId, SubmitManualPaymentDto dto, CancellationToken cancellationToken = default);
@@ -116,6 +117,45 @@ public class PlatformAdminService : IPlatformAdminService
             .FirstOrDefaultAsync(cancellationToken);
 
         return sub is null ? null : MapSubscription(sub);
+    }
+
+    public async Task<TenantAccessStateDto> GetTenantAccessStateAsync(Guid tenantId, CancellationToken cancellationToken = default)
+    {
+        var now = DateTime.UtcNow;
+        var currentSub = await _db.TenantSubscriptions
+            .AsNoTracking()
+            .Include(s => s.Plan)
+            .FirstOrDefaultAsync(s => s.TenantId == tenantId && s.IsCurrent, cancellationToken);
+
+        var latestPayment = await _db.SubscriptionPayments
+            .AsNoTracking()
+            .Include(p => p.Plan)
+            .Where(p => p.TenantId == tenantId)
+            .OrderByDescending(p => p.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var hasActive = currentSub is not null && (
+            (currentSub.Status == SubscriptionStatuses.Active && currentSub.ExpiresAtUtc > now) ||
+            (currentSub.Status == SubscriptionStatuses.Trial && currentSub.ExpiresAtUtc > now) ||
+            (currentSub.Status == SubscriptionStatuses.GracePeriod && (!currentSub.GraceEndsAtUtc.HasValue || currentSub.GraceEndsAtUtc.Value > now)));
+
+        var lastStatus = latestPayment?.Status ?? "None";
+        var redirect = hasActive
+            ? "/dashboard"
+            : lastStatus == PaymentStatuses.Pending
+                ? "/subscription-pending"
+                : lastStatus == PaymentStatuses.Rejected
+                    ? "/subscription-rejected"
+                    : "/plans";
+
+        return new TenantAccessStateDto(
+            HasActiveSubscription: hasActive,
+            RedirectRoute: redirect,
+            LastPaymentStatus: lastStatus,
+            LastPaymentNote: latestPayment?.AdminNotes,
+            LastPaymentPlanName: latestPayment?.Plan.NameAr,
+            CurrentPlanName: currentSub?.Plan.NameAr,
+            SubscriptionStatus: currentSub?.Status);
     }
 
     public async Task<TenantSubscriptionDto> ActivateTrialAsync(Guid tenantId, Guid? planId, CancellationToken cancellationToken = default)
