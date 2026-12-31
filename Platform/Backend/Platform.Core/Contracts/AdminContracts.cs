@@ -222,3 +222,5 @@ public sealed record SubmitManualPaymentDto(
     string? CustomerNotes,
     string? ProofFileName,
     string? ProofStoragePath);
+
+public sealed record ActivateTrialRequest(Guid? PlanId);

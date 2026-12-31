@@ -71,7 +71,8 @@ public sealed record AuthResponse(
     UserSummaryDto User,
     TenantSummaryDto Tenant,
     BranchSummaryDto Branch,
-    string RedirectRoute);
+    string RedirectRoute,
+    bool HasActiveSubscription = false);
 
 public sealed record SyncDeviceDto(
     Guid Id,

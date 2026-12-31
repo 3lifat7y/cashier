@@ -18,6 +18,7 @@ public interface IPlatformAdminService
     Task<GeneralSettingsDto> GetGeneralSettingsAsync(CancellationToken cancellationToken = default);
     Task<IReadOnlyList<BusinessTypeConfigDto>> GetBusinessTypesAsync(CancellationToken cancellationToken = default);
     Task<TenantSubscriptionDto?> GetCurrentTenantSubscriptionAsync(Guid tenantId, CancellationToken cancellationToken = default);
+    Task<TenantSubscriptionDto> ActivateTrialAsync(Guid tenantId, Guid? planId, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<SubscriptionPaymentDto>> GetTenantPaymentsAsync(Guid tenantId, CancellationToken cancellationToken = default);
     Task<SubscriptionPaymentDto> SubmitManualPaymentAsync(Guid tenantId, SubmitManualPaymentDto dto, CancellationToken cancellationToken = default);
 
@@ -115,6 +116,57 @@ public class PlatformAdminService : IPlatformAdminService
             .FirstOrDefaultAsync(cancellationToken);
 
         return sub is null ? null : MapSubscription(sub);
+    }
+
+    public async Task<TenantSubscriptionDto> ActivateTrialAsync(Guid tenantId, Guid? planId, CancellationToken cancellationToken = default)
+    {
+        var tenant = await _db.Tenants.FirstOrDefaultAsync(t => t.Id == tenantId, cancellationToken)
+            ?? throw new PlatformException("المتجر غير موجود.", HttpStatusCode.NotFound, "tenant_not_found");
+
+        var hadTrial = await _db.TenantSubscriptions
+            .AnyAsync(s => s.TenantId == tenantId && s.Status == SubscriptionStatuses.Trial, cancellationToken);
+
+        if (hadTrial)
+        {
+            throw new PlatformException("تم استخدام الفترة التجريبية لهذا المتجر من قبل. يرجى اختيار باقة مدفوعة.", HttpStatusCode.BadRequest, "trial_already_used");
+        }
+
+        var plan = planId.HasValue
+            ? await _db.SubscriptionPlans.FirstOrDefaultAsync(p => p.Id == planId.Value && p.IsActive && p.IsTrialPlan, cancellationToken)
+            : await _db.SubscriptionPlans.FirstOrDefaultAsync(p => p.IsActive && p.IsTrialPlan, cancellationToken);
+
+        if (plan is null)
+        {
+            throw new PlatformException("الباقة التجريبية غير متاحة حالياً.", HttpStatusCode.NotFound, "trial_plan_not_found");
+        }
+
+        var settings = await EnsureSettingsAsync(cancellationToken);
+        var current = await _db.TenantSubscriptions.FirstOrDefaultAsync(s => s.TenantId == tenantId && s.IsCurrent, cancellationToken);
+        if (current is not null)
+        {
+            current.IsCurrent = false;
+        }
+
+        var now = DateTime.UtcNow;
+        var days = settings.DefaultTrialDays > 0 ? settings.DefaultTrialDays : plan.DurationDays;
+        var sub = new TenantSubscription
+        {
+            TenantId = tenant.Id,
+            PlanId = plan.Id,
+            Status = SubscriptionStatuses.Trial,
+            StartsAtUtc = now,
+            ExpiresAtUtc = now.AddDays(Math.Max(1, days)),
+            IsCurrent = true,
+            Notes = "تفعيل التجربة المجانية من صفحة الباقات"
+        };
+
+        tenant.PlanCode = plan.Code;
+        tenant.IsActive = true;
+        _db.TenantSubscriptions.Add(sub);
+        await _db.SaveChangesAsync(cancellationToken);
+
+        sub.Plan = plan;
+        return MapSubscription(sub);
     }
 
     public async Task<IReadOnlyList<SubscriptionPaymentDto>> GetTenantPaymentsAsync(Guid tenantId, CancellationToken cancellationToken = default)

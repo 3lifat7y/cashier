@@ -186,6 +186,10 @@ export class AdminApiService {
     return this.http.get<TenantSubscription | null>(`${this.base}/tenants/me/subscription`);
   }
 
+  activateTrial(planId?: string): Observable<TenantSubscription> {
+    return this.http.post<TenantSubscription>(`${this.base}/tenants/me/subscribe/trial`, { planId: planId ?? null });
+  }
+
   getMyPayments(): Observable<SubscriptionPayment[]> {
     return this.http.get<SubscriptionPayment[]>(`${this.base}/tenants/me/payments`);
   }

@@ -20,6 +20,18 @@ export class PlatformSessionService {
   readonly tenant = computed<TenantSummary | null>(() => this.sessionState()?.tenant ?? null);
   readonly branch = computed<BranchSummary | null>(() => this.sessionState()?.branch ?? null);
   readonly storeName = computed(() => this.sessionState()?.tenant?.storeName ?? 'cashier');
+  readonly hasActiveSubscription = computed(() => {
+    const s = this.sessionState();
+    if (!s) return false;
+    if (s.user?.role === 'SuperAdmin') return true;
+    return s.hasActiveSubscription === true;
+  });
+
+  markSubscriptionActive(): void {
+    const current = this.sessionState();
+    if (!current) return;
+    this.saveSession({ ...current, hasActiveSubscription: true, redirectRoute: '/cashier' });
+  }
 
   saveSession(auth: AuthResponse): void {
     this.sessionState.set(auth);

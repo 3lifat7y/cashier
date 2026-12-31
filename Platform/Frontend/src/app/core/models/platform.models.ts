@@ -77,4 +77,5 @@ export interface AuthResponse {
   tenant: TenantSummary;
   branch: BranchSummary;
   redirectRoute: string;
+  hasActiveSubscription?: boolean;
 }

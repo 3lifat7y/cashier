@@ -55,6 +55,15 @@ public class PlatformCatalogController : ControllerBase
         return Ok(sub);
     }
 
+    [HttpPost("tenants/me/subscribe/trial")]
+    [Authorize]
+    public async Task<IActionResult> ActivateTrial([FromBody] ActivateTrialRequest? request, CancellationToken cancellationToken)
+    {
+        if (!_currentTenant.TenantId.HasValue) return Unauthorized();
+        var sub = await _adminService.ActivateTrialAsync(_currentTenant.TenantId.Value, request?.PlanId, cancellationToken);
+        return Ok(sub);
+    }
+
     [HttpGet("tenants/me/payments")]
     [Authorize]
     public async Task<IActionResult> GetMyPayments(CancellationToken cancellationToken)

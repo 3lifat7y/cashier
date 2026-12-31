@@ -78,10 +78,23 @@ public class PlatformAdminTests : IDisposable
             "كريم سعيد", "01011223344", "Pass1234!", null,
             BusinessTypes.GeneralCashier, "ماركت السعادة", null, "القاهرة", "EGP", "Africa/Cairo", null));
 
-        var sub = await _adminService.GetCurrentTenantSubscriptionAsync(reg.Tenant.Id);
-        sub.Should().NotBeNull();
-        sub!.Status.Should().Be(SubscriptionStatuses.Trial);
+        // New accounts start unsubscribed and are routed to /plans
+        reg.RedirectRoute.Should().Be("/plans");
+        reg.HasActiveSubscription.Should().BeFalse();
+
+        // Login before subscribing also routes to /plans
+        var unsubscribedLogin = await _authService.LoginAsync(new LoginRequest("01011223344", "Pass1234!"));
+        unsubscribedLogin.RedirectRoute.Should().Be("/plans");
+        unsubscribedLogin.HasActiveSubscription.Should().BeFalse();
+
+        // Activating Trial from /plans uses DefaultTrialDays (21) and then login routes to /cashier
+        var sub = await _adminService.ActivateTrialAsync(reg.Tenant.Id, null);
+        sub.Status.Should().Be(SubscriptionStatuses.Trial);
         sub.DaysRemaining.Should().BeInRange(20, 22);
+
+        var trialLogin = await _authService.LoginAsync(new LoginRequest("01011223344", "Pass1234!"));
+        trialLogin.RedirectRoute.Should().Be("/cashier");
+        trialLogin.HasActiveSubscription.Should().BeTrue();
 
         // 4. Tenant submits manual payment -> pending review -> Admin approves -> Pro plan activated!
         var payment = await _adminService.SubmitManualPaymentAsync(

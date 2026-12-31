@@ -60,7 +60,8 @@ public class PlatformAuthServiceTests : IDisposable
 
         var response = await _service.RegisterAsync(request);
 
-        response.RedirectRoute.Should().Be("/cashier");
+        response.RedirectRoute.Should().Be("/plans");
+        response.HasActiveSubscription.Should().BeFalse();
         response.Tenant.StoreName.Should().Be("سوبر ماركت النور");
         response.Tenant.BusinessType.Should().Be(BusinessTypes.GeneralCashier);
         response.Tenant.EnabledModules.Should().Contain(["Dashboard", "Sales", "Products", "Inventory"]);
@@ -139,7 +140,8 @@ public class PlatformAuthServiceTests : IDisposable
 
         var ok = await _service.LoginAsync(new LoginRequest("01555667788", "StrongPassword1!"));
         ok.Tenant.StoreName.Should().Be("ماركت السلام");
-        ok.RedirectRoute.Should().Be("/cashier");
+        ok.RedirectRoute.Should().Be("/plans");
+        ok.HasActiveSubscription.Should().BeFalse();
 
         var bad = () => _service.LoginAsync(new LoginRequest("01555667788", "WrongPassword!"));
         var ex = await bad.Should().ThrowAsync<PlatformException>();

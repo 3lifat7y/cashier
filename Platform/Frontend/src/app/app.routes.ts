@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { platformAuthGuard } from './core/guards/platform-auth.guard';
+import { activeSubscriptionGuard } from './core/guards/active-subscription.guard';
 import { superAdminGuard } from './core/guards/super-admin.guard';
 import { sectionGuard } from '@modules/general-cashier/core/guards/section.guard';
 import { AppShellComponent } from '@modules/general-cashier/layout/shell/app-shell.component';
@@ -22,11 +23,18 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/auth/register-wizard.component').then((m) => m.RegisterWizardComponent),
   },
+
+  // Full-Page Plans & Payment Selection (mandatory after signup or when unsubscribed/expired)
   {
-    path: 'onboarding/payment',
+    path: 'plans',
     canActivate: [platformAuthGuard],
     loadComponent: () =>
-      import('./features/auth/onboarding-payment.component').then((m) => m.OnboardingPaymentComponent),
+      import('./features/plans/plans-page.component').then((m) => m.PlansPageComponent),
+  },
+  {
+    path: 'pricing',
+    redirectTo: 'plans',
+    pathMatch: 'full',
   },
 
   // Super Admin Console (Dashboard, Users & Cards, Plans, Payments, Lifecycle, Settings)
@@ -54,7 +62,7 @@ export const routes: Routes = [
   {
     path: '',
     component: AppShellComponent,
-    canActivate: [platformAuthGuard],
+    canActivate: [activeSubscriptionGuard],
     children: [
       {
         path: 'dashboard',

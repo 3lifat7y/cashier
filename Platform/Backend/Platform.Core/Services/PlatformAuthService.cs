@@ -120,31 +120,11 @@ public class PlatformAuthService : IPlatformAuthService
             LastLoginAtUtc = DateTime.UtcNow
         };
 
-        var settings = await _db.PlatformSettings.AsNoTracking().FirstOrDefaultAsync(x => x.Key == "default", cancellationToken);
-        var trialDays = settings?.DefaultTrialDays is > 0 ? settings.DefaultTrialDays : 14;
-        var trialPlan = await _db.SubscriptionPlans
-            .FirstOrDefaultAsync(p => p.IsTrialPlan && p.IsActive, cancellationToken)
-            ?? await _db.SubscriptionPlans.OrderBy(p => p.SortOrder).FirstOrDefaultAsync(cancellationToken);
-
-        tenant.PlanCode = trialPlan?.Code ?? "Trial";
+        tenant.PlanCode = "None";
 
         _db.Tenants.Add(tenant);
         _db.Branches.Add(mainBranch);
         _db.PlatformUsers.Add(owner);
-
-        if (trialPlan is not null)
-        {
-            _db.TenantSubscriptions.Add(new TenantSubscription
-            {
-                Tenant = tenant,
-                PlanId = trialPlan.Id,
-                Status = SubscriptionStatuses.Trial,
-                StartsAtUtc = DateTime.UtcNow,
-                ExpiresAtUtc = DateTime.UtcNow.AddDays(trialDays),
-                IsCurrent = true,
-                Notes = "فترة تجريبية تلقائية عند إنشاء الحساب"
-            });
-        }
 
         await _db.SaveChangesAsync(cancellationToken);
 
@@ -157,7 +137,8 @@ public class PlatformAuthService : IPlatformAuthService
             User: new UserSummaryDto(owner.Id, owner.FullName, owner.PhoneNumber, owner.Email, owner.Role, mainBranch.Id),
             Tenant: MapTenant(tenant, service.RoutePrefix, enabledModules),
             Branch: new BranchSummaryDto(mainBranch.Id, mainBranch.Name, mainBranch.Code, mainBranch.IsMainBranch),
-            RedirectRoute: service.RoutePrefix);
+            RedirectRoute: "/plans",
+            HasActiveSubscription: false);
     }
 
     public async Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
@@ -201,9 +182,30 @@ public class PlatformAuthService : IPlatformAuthService
             .ToList();
 
         var service = ServiceCatalog.FindByKey(user.Tenant.BusinessType);
-        var routePrefix = user.Role == PlatformRoles.SuperAdmin
-            ? "/admin"
-            : service?.RoutePrefix ?? "/cashier";
+        var hasActiveSub = false;
+        string routePrefix;
+
+        if (user.Role == PlatformRoles.SuperAdmin)
+        {
+            hasActiveSub = true;
+            routePrefix = "/admin";
+        }
+        else
+        {
+            var now = DateTime.UtcNow;
+            var currentSub = await _db.TenantSubscriptions
+                .AsNoTracking()
+                .FirstOrDefaultAsync(s => s.TenantId == user.TenantId && s.IsCurrent, cancellationToken);
+
+            hasActiveSub = currentSub is not null && (
+                (currentSub.Status == SubscriptionStatuses.Active && currentSub.ExpiresAtUtc > now) ||
+                (currentSub.Status == SubscriptionStatuses.Trial && currentSub.ExpiresAtUtc > now) ||
+                (currentSub.Status == SubscriptionStatuses.GracePeriod && (!currentSub.GraceEndsAtUtc.HasValue || currentSub.GraceEndsAtUtc.Value > now)));
+
+            routePrefix = hasActiveSub
+                ? (service?.RoutePrefix ?? "/cashier")
+                : "/plans";
+        }
 
         var extraClaims = await RunProvisionerAsync(user.Tenant.BusinessType, p => p.GetUserClaimsAsync(user.Tenant, user, cancellationToken));
         var (token, expiresAtUtc) = _jwtService.GenerateToken(user, user.Tenant, branch, enabledModules, extraClaims);
@@ -212,11 +214,12 @@ public class PlatformAuthService : IPlatformAuthService
             AccessToken: token,
             ExpiresAtUtc: expiresAtUtc,
             User: new UserSummaryDto(user.Id, user.FullName, user.PhoneNumber, user.Email, user.Role, branch?.Id),
-            Tenant: MapTenant(user.Tenant, routePrefix, enabledModules),
+            Tenant: MapTenant(user.Tenant, service?.RoutePrefix ?? "/cashier", enabledModules),
             Branch: branch is not null
                 ? new BranchSummaryDto(branch.Id, branch.Name, branch.Code, branch.IsMainBranch)
                 : new BranchSummaryDto(Guid.Empty, "الفرع الرئيسي", "MAIN", true),
-            RedirectRoute: routePrefix);
+            RedirectRoute: routePrefix,
+            HasActiveSubscription: hasActiveSub);
     }
 
     public async Task<TenantSummaryDto> GetTenantSummaryAsync(Guid tenantId, CancellationToken cancellationToken = default)
