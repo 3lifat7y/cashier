@@ -21,6 +21,15 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Platform.Core\Platform.Core.csproj" />
+    <ProjectReference Include="..\..\..\Modules\GeneralCashier\Backend\src\PosSystem.Application\PosSystem.Application.csproj" />
+    <ProjectReference Include="..\..\..\Modules\GeneralCashier\Backend\src\PosSystem.Infrastructure\PosSystem.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <!-- Mount GeneralCashier business API controllers directly inside the single deployable Platform.Api host -->
+  <ItemGroup>
+    <Compile Include="..\..\..\Modules\GeneralCashier\Backend\src\PosSystem.Api\Controllers\*.cs"
+             Exclude="..\..\..\Modules\GeneralCashier\Backend\src\PosSystem.Api\Controllers\HealthController.cs;..\..\..\Modules\GeneralCashier\Backend\src\PosSystem.Api\Controllers\AuthController.cs"
+             Link="Modules\GeneralCashier\Controllers\%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

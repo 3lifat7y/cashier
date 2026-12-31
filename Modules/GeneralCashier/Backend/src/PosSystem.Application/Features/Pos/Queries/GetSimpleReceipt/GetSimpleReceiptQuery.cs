@@ -13,12 +13,14 @@ public record GetSimpleReceiptQuery(int InvoiceId) : IRequest<SimpleSalesReceipt
 
 public class GetSimpleReceiptQueryHandler : IRequestHandler<GetSimpleReceiptQuery, SimpleSalesReceiptDto>
 {
-    private const string StoreName = "يونس للعطور ومستحضرات التجميل";
+    private const string DefaultStoreName = "cashier";
     private readonly IApplicationDbContext _context;
+    private readonly ICurrentUserService? _currentUserService;
 
-    public GetSimpleReceiptQueryHandler(IApplicationDbContext context)
+    public GetSimpleReceiptQueryHandler(IApplicationDbContext context, ICurrentUserService? currentUserService = null)
     {
         _context = context;
+        _currentUserService = currentUserService;
     }
 
     public async Task<SimpleSalesReceiptDto> Handle(GetSimpleReceiptQuery request, CancellationToken cancellationToken)
@@ -55,8 +57,12 @@ public class GetSimpleReceiptQueryHandler : IRequestHandler<GetSimpleReceiptQuer
                 i.SellingPricePerUnit))
             .ToList();
 
+        var storeName = string.IsNullOrWhiteSpace(_currentUserService?.StoreName)
+            ? DefaultStoreName
+            : _currentUserService!.StoreName!;
+
         return new SimpleSalesReceiptDto(
-            StoreName,
+            storeName,
             invoice.InvoiceNumber,
             dateTimeLocal,
             receiptItems,

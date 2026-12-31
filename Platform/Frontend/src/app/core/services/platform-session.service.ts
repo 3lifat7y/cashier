@@ -25,6 +25,24 @@ export class PlatformSessionService {
     this.sessionState.set(auth);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(auth));
+      // Bridge unified platform JWT and operator identity into GeneralCashier module storage keys
+      sessionStorage.setItem('younes_pos_jwt_token', auth.accessToken);
+      localStorage.setItem('younes_pos_jwt_token', auth.accessToken);
+      const moduleRole =
+        auth.user.role === 'TenantOwner' || auth.user.role === 'TenantAdmin' || auth.user.role === 'SuperAdmin'
+          ? 'Admin'
+          : 'User';
+      const moduleUser = {
+        userId: 0,
+        username: auth.user.phoneNumber,
+        fullName: auth.user.fullName,
+        phoneNumber: auth.user.phoneNumber,
+        role: moduleRole,
+        assignedSections: auth.tenant.enabledModules,
+        expiresAtUtc: auth.expiresAtUtc,
+      };
+      sessionStorage.setItem('younes_pos_user_info', JSON.stringify(moduleUser));
+      localStorage.setItem('younes_pos_user_info', JSON.stringify(moduleUser));
     } catch {
       // Ignore storage quota errors
     }
@@ -42,6 +60,10 @@ export class PlatformSessionService {
     this.sessionState.set(null);
     try {
       localStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem('younes_pos_jwt_token');
+      localStorage.removeItem('younes_pos_jwt_token');
+      sessionStorage.removeItem('younes_pos_user_info');
+      localStorage.removeItem('younes_pos_user_info');
     } catch {
       // Ignore storage errors
     }

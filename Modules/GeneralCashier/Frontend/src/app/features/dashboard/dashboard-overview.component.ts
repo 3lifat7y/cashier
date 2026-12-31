@@ -7,6 +7,7 @@ import { DashboardService } from '../../core/services/dashboard.service';
 import { PosService } from '../../core/services/pos.service';
 import { ToastService } from '../../core/services/toast.service';
 import { AuthService } from '../../core/services/auth.service';
+import { getActiveStoreName } from '../../core/utils/store-branding';
 import { TodaySalesInvoiceSummaryDto, LowStockAlertItemDto } from '../../core/models/dashboard.models';
 import { SalesInvoiceDraftSummaryDto, SimpleSalesReceiptDto } from '../../core/models/pos.models';
 import { SimpleReceiptModalComponent } from '../pos/simple-receipt-modal.component';
@@ -56,7 +57,7 @@ import { CopyInvoiceButtonComponent } from '../../shared/components/copy-invoice
             </span>
           </div>
           <p class="text-xs md:text-sm text-[#B9AFC2]">
-            ملخص مبيعات ونشاط متجر يونس للعطور ومستحضرات التجميل لهذا اليوم
+            ملخص مبيعات ونشاط {{ storeName() }} لهذا اليوم
           </p>
         </div>
 
@@ -714,6 +715,7 @@ export class DashboardOverviewComponent implements OnInit, OnDestroy {
   readonly isReceiptModalOpen = signal<boolean>(false);
   readonly isDailyReportModalOpen = signal<boolean>(false);
   readonly activeReceipt = signal<SimpleSalesReceiptDto | null>(null);
+  readonly storeName = signal<string>(getActiveStoreName());
 
   private refreshSubscription?: Subscription;
 

@@ -29,8 +29,16 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/tailwind.css", "src/styles.scss"],
-            "scripts": []
+            "styles": [
+              "src/tailwind.css",
+              "src/styles.scss",
+              "../../Modules/GeneralCashier/Frontend/src/assets/styles/tokens.scss",
+              "../../Modules/GeneralCashier/Frontend/src/assets/styles/animations.scss"
+            ],
+            "scripts": [],
+            "allowedCommonJsDependencies": [
+              "html2canvas"
+            ]
           },
           "configurations": {
             "production": {
@@ -43,8 +51,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "1MB",
-                  "maximumError": "2MB"
+                  "maximumWarning": "1.5MB",
+                  "maximumError": "3MB"
                 },
                 {
                   "type": "anyComponentStyle",

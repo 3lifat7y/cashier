@@ -13,15 +13,17 @@ public record GetReturnReceiptQuery(int ReturnId) : IRequest<ReturnReceiptDto>;
 
 public class GetReturnReceiptQueryHandler : IRequestHandler<GetReturnReceiptQuery, ReturnReceiptDto>
 {
-    private const string StoreName = "يونس للعطور ومستحضرات التجميل";
-    private const string StoreSubtitle = "للعطور ومستحضرات التجميل";
+    private const string DefaultStoreName = "cashier";
+    private const string StoreSubtitle = "إيصال مبيعات ومرتجعات";
     private const string ReceiptTitle = "إيصال مرتجع مبيعات";
 
     private readonly IApplicationDbContext _context;
+    private readonly ICurrentUserService? _currentUserService;
 
-    public GetReturnReceiptQueryHandler(IApplicationDbContext context)
+    public GetReturnReceiptQueryHandler(IApplicationDbContext context, ICurrentUserService? currentUserService = null)
     {
         _context = context;
+        _currentUserService = currentUserService;
     }
 
     public async Task<ReturnReceiptDto> Handle(GetReturnReceiptQuery request, CancellationToken cancellationToken)
@@ -51,8 +53,12 @@ public class GetReturnReceiptQueryHandler : IRequestHandler<GetReturnReceiptQuer
         var cashierName = returnEntity.ProcessedByUser != null ? returnEntity.ProcessedByUser.Username : "كاشير";
         var remainingBalance = returnEntity.SalesInvoice?.RemainingAmount ?? 0m;
 
+        var storeName = string.IsNullOrWhiteSpace(_currentUserService?.StoreName)
+            ? DefaultStoreName
+            : _currentUserService!.StoreName!;
+
         return new ReturnReceiptDto(
-            StoreName,
+            storeName,
             StoreSubtitle,
             ReceiptTitle,
             returnEntity.ReturnNumber,

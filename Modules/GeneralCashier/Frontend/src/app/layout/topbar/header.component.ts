@@ -7,6 +7,7 @@ import { PwaService } from '../../core/services/pwa.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { ToastService } from '../../core/services/toast.service';
 import { AuthService } from '../../core/services/auth.service';
+import { getActiveStoreName } from '../../core/utils/store-branding';
 
 /**
  * Topbar / Header Component
@@ -36,10 +37,10 @@ import { AuthService } from '../../core/services/auth.service';
           </svg>
         </button>
 
-        <!-- Store Brand Identity (Arabic Only) -->
+        <!-- Store Brand Identity (Dynamic from Platform Tenant) -->
         <div class="min-w-0 truncate">
           <h2 class="text-xs sm:text-sm md:text-base font-bold text-[#F4EFF8] tracking-wide truncate max-w-[130px] min-[360px]:max-w-[170px] sm:max-w-none font-sans">
-            يونس للعطور ومستحضرات التجميل
+            {{ storeName() }}
           </h2>
         </div>
       </div>
@@ -279,6 +280,7 @@ export class HeaderComponent implements OnInit {
   readonly draftsClick = output<void>();
 
   readonly isDropdownOpen = signal<boolean>(false);
+  readonly storeName = signal<string>(getActiveStoreName());
 
   ngOnInit(): void {
     if (this.authService.isAuthenticated()) {

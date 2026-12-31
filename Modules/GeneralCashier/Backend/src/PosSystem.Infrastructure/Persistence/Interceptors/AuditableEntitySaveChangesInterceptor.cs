@@ -38,6 +38,7 @@ public class AuditableEntitySaveChangesInterceptor : SaveChangesInterceptor
         if (context == null) return;
 
         var userId = _currentUserService.UserId;
+        var tenantId = _currentUserService.TenantId;
         var now = _dateTimeProvider.UtcNow;
 
         foreach (var entry in context.ChangeTracker.Entries())
@@ -48,11 +49,18 @@ public class AuditableEntitySaveChangesInterceptor : SaveChangesInterceptor
                 {
                     auditable.CreatedAtUtc = now;
                     auditable.CreatedByUserId ??= userId;
+                    auditable.TenantId ??= tenantId;
+                    if (auditable.SyncId == Guid.Empty)
+                    {
+                        auditable.SyncId = Guid.NewGuid();
+                    }
+                    auditable.SyncVersion = Math.Max(1, auditable.SyncVersion);
                 }
                 else if (entry.State == EntityState.Modified)
                 {
                     auditable.LastModifiedAtUtc = now;
                     auditable.LastModifiedByUserId = userId;
+                    auditable.SyncVersion += 1;
                 }
                 else if (entry.State == EntityState.Deleted)
                 {
@@ -61,6 +69,7 @@ public class AuditableEntitySaveChangesInterceptor : SaveChangesInterceptor
                     auditable.IsDeleted = true;
                     auditable.DeletedAtUtc = now;
                     auditable.DeletedByUserId = userId;
+                    auditable.SyncVersion += 1;
                 }
             }
         }

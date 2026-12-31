@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { getActiveStoreName } from '../utils/store-branding';
 import {
   PrintAgentHealthDto,
   PrintAgentPrinterDto,
@@ -190,7 +191,7 @@ export class PrintAgentService {
     sellingPrice: number,
     barcodeImageBase64?: string | null,
     productName?: string | null,
-    storeName: string = 'يونس للعطور ومستحضرات التجميل'
+    storeName: string = getActiveStoreName()
   ): Promise<PrintAgentResponseDto | null> {
     return this.postJson('/print/barcode', {
       printerName: printerName || '',

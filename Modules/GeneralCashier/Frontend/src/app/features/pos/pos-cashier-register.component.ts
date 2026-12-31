@@ -13,6 +13,7 @@ import {
   ChangeDetectorRef
 } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
+import { getActiveStoreName } from '../../core/utils/store-branding';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, combineLatest } from 'rxjs';
@@ -236,7 +237,7 @@ export interface LookupProductDisplay {
           <div class="p-3.5 rounded-xl bg-[#1C1426] border border-[#453157] shadow-sm flex items-center gap-3 flex-shrink-0">
             <app-product-search
               #lookupSearch
-              placeholder="امسح باركود العطر بالماسح الضوئي أو اكتب اسمه لمعاينة السعر والمواصفات..."
+              placeholder="امسح باركود المنتج بالماسح الضوئي أو اكتب اسمه لمعاينة السعر والمواصفات..."
               [autoClearOnSelect]="true"
               [priceType]="'selling'"
               [enableGlobalScanner]="posMode() === 'PriceLookup'"
@@ -258,7 +259,7 @@ export interface LookupProductDisplay {
                 <div class="space-y-2">
                   <h2 class="text-xl font-black text-[#F4EFF8]">ماسح الأسعار جاهز للاستعلام</h2>
                   <p class="text-xs text-[#B9AFC2] max-w-md mx-auto leading-relaxed">
-                    وجه قارئ الباركود نحو أي عبوة عطر أو مستحضر تجميل لمعاينة سعر البيع الرسمي واسم الصنف فوراً دون تسجيل فاتورة أو تغيير المخزون.
+                    وجه قارئ الباركود نحو أي منتج لمعاينة سعر البيع الرسمي واسم الصنف فوراً دون تسجيل فاتورة أو تغيير المخزون.
                   </p>
                 </div>
                 <div class="pt-3 border-t border-[#453157]/50 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -357,7 +358,7 @@ export interface LookupProductDisplay {
             <div class="relative z-20 p-2.5 sm:p-3 rounded-xl bg-[#1C1426] border border-[#453157] shadow-sm flex items-center gap-2 flex-shrink-0">
               <app-product-search
                 #invoiceSearch
-                placeholder="امسح باركود العطر أو ابحث باسمه (إضافة فورية للسلة)..."
+                placeholder="امسح باركود المنتج أو ابحث باسمه (إضافة فورية للسلة)..."
                 [autoClearOnSelect]="true"
                 [priceType]="'selling'"
                 [enableGlobalScanner]="posMode() === 'Invoice'"
@@ -1429,7 +1430,7 @@ export class PosCashierRegisterComponent implements OnInit, OnDestroy {
         this.productsService.getProducts(query).subscribe({
           next: (products) => {
             if (products.length === 0) {
-              this.toastService.showError(`لم يتم العثور على أي عطر يطابق "${query}"`);
+              this.toastService.showError(`لم يتم العثور على أي منتج يطابق "${query}"`);
               this.scannedLookupItem.set(null);
               this.scannerQuery.set('');
               this.productSearchResults.set([]);
@@ -1478,7 +1479,7 @@ export class PosCashierRegisterComponent implements OnInit, OnDestroy {
         this.productsService.getProducts(query).subscribe({
           next: (products) => {
             if (products.length === 0) {
-              this.toastService.showError(`لم يتم العثور على أي عطر يطابق "${query}"`);
+              this.toastService.showError(`لم يتم العثور على أي منتج يطابق "${query}"`);
               this.scannerQuery.set('');
               this.productSearchResults.set([]);
             } else if (products.length === 1) {
@@ -2197,7 +2198,7 @@ export class PosCashierRegisterComponent implements OnInit, OnDestroy {
     if (this.cart().length === 0) return;
 
     const receipt: SimpleSalesReceiptDto = {
-      storeName: 'يونس للعطور ومستحضرات التجميل',
+      storeName: getActiveStoreName(),
       invoiceNumber: this.currentDraftInvoiceNumber() || (this.currentDraftId() ? `DFT-${this.currentDraftId()}` : 'فاتورة مبيعات جديدة'),
       dateTimeLocal: this.getCairoNowFormatted(),
       items: this.cart().map((item) => ({

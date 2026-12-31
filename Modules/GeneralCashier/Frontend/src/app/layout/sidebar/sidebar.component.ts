@@ -6,6 +6,7 @@ import { filter } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PwaService } from '../../core/services/pwa.service';
 import { AuthService } from '../../core/services/auth.service';
+import { getActiveStoreName } from '../../core/utils/store-branding';
 import { BrandLogoComponent } from '../../shared/components/brand-logo/brand-logo.component';
 
 export interface NavItem {
@@ -56,8 +57,8 @@ export interface NavSection {
               </div>
             </div>
             <div class="overflow-hidden">
-              <h1 class="text-2xl font-black text-[#F2BE45] leading-none tracking-wide truncate drop-shadow-sm font-sans">
-                يونس
+              <h1 class="text-xl font-black text-[#F2BE45] leading-none tracking-wide truncate drop-shadow-sm font-sans">
+                {{ storeName() }}
               </h1>
             </div>
           </div>
@@ -206,6 +207,7 @@ export class SidebarComponent {
   readonly navItemClick = output<NavItem>();
 
   readonly currentUrl = signal<string>(this.router.url || '');
+  readonly storeName = signal<string>(getActiveStoreName());
 
   readonly activeRoute = computed(() => {
     const rawUrl = this.currentUrl();

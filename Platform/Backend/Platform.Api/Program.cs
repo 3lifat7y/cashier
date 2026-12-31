@@ -1,9 +1,15 @@
 using System.IO.Compression;
 using CashierPlatform.Api.Middleware;
+using CashierPlatform.Api.Modules;
 using CashierPlatform.Core;
 using CashierPlatform.Core.Persistence;
+using CashierPlatform.Core.Services;
 using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
+using PosSystem.Application;
+using PosSystem.Infrastructure;
+using PosSystem.Infrastructure.Persistence;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,7 +19,13 @@ builder.Host.UseSerilog((context, services, configuration) => configuration
     .ReadFrom.Services(services)
     .Enrich.FromLogContext());
 
+// 1. Platform Core (Single unified JWT scheme, Tenants, Branches, Users, SyncDevices)
 builder.Services.AddPlatformCore(builder.Configuration, builder.Environment);
+
+// 2. GeneralCashier Vertical Module mounted inside Platform.Api (reuses Platform's JWT scheme)
+builder.Services.AddApplicationServices();
+builder.Services.AddInfrastructureServices(builder.Configuration, builder.Environment, registerAuthentication: false);
+builder.Services.AddScoped<ITenantModuleProvisioner, GeneralCashierTenantProvisioner>();
 
 builder.Services.AddResponseCompression(options =>
 {
@@ -34,7 +46,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "Cashier Platform API",
         Version = "v1",
-        Description = "Modular multi-industry platform API (cashier) supporting Cloud and Offline SQLite modes."
+        Description = "Modular multi-industry platform API (cashier) hosting GeneralCashier module in a single deployable server."
     });
 
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -68,15 +80,16 @@ builder.Services.AddCors(options =>
         policy.WithOrigins(origins.Select(o => o.TrimEnd('/')).Distinct().ToArray())
             .AllowAnyMethod()
             .AllowAnyHeader()
+            .WithExposedHeaders("Content-Disposition")
             .AllowCredentials();
     });
 });
 
 var app = builder.Build();
 
-app.UseMiddleware<PlatformExceptionMiddleware>();
 app.UseResponseCompression();
 app.UseSerilogRequestLogging();
+app.UseMiddleware<PlatformExceptionMiddleware>();
 
 var enableSwagger = builder.Configuration.GetValue<bool?>("Swagger:Enabled")
     ?? (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"));
@@ -106,6 +119,7 @@ app.MapGet("/", () => Results.Ok(new
     name = builder.Configuration["Platform:Name"] ?? "cashier",
     status = "Online",
     runMode = builder.Configuration["Platform:RunMode"] ?? "Cloud",
+    modules = new[] { "GeneralCashier" },
     timestampUtc = DateTime.UtcNow,
     documentation = "/swagger",
     health = "/api/platform/health",
@@ -116,8 +130,26 @@ app.MapControllers();
 
 using (var scope = app.Services.CreateScope())
 {
-    var initializer = scope.ServiceProvider.GetRequiredService<PlatformDbInitializer>();
-    await initializer.InitializeAsync();
+    var platformInitializer = scope.ServiceProvider.GetRequiredService<PlatformDbInitializer>();
+    await platformInitializer.InitializeAsync();
+
+    var posDb = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    try
+    {
+        if (posDb.Database.IsSqlite() || posDb.Database.IsInMemory())
+        {
+            await posDb.Database.EnsureCreatedAsync();
+        }
+        else
+        {
+            await posDb.Database.MigrateAsync();
+        }
+    }
+    catch (Exception ex)
+    {
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        logger.LogWarning(ex, "Could not initialize GeneralCashier database on startup.");
+    }
 }
 
 app.Run();

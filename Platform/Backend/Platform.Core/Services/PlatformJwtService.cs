@@ -14,7 +14,8 @@ public interface IPlatformJwtService
         PlatformUser user,
         Tenant tenant,
         Branch? branch,
-        IReadOnlyList<string> enabledModules);
+        IReadOnlyList<string> enabledModules,
+        IEnumerable<Claim>? extraClaims = null);
 }
 
 public class PlatformJwtService : IPlatformJwtService
@@ -30,7 +31,8 @@ public class PlatformJwtService : IPlatformJwtService
         PlatformUser user,
         Tenant tenant,
         Branch? branch,
-        IReadOnlyList<string> enabledModules)
+        IReadOnlyList<string> enabledModules,
+        IEnumerable<Claim>? extraClaims = null)
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SecretKey));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
@@ -59,6 +61,11 @@ public class PlatformJwtService : IPlatformJwtService
         foreach (var module in enabledModules)
         {
             claims.Add(new Claim("module", module));
+        }
+
+        if (extraClaims is not null)
+        {
+            claims.AddRange(extraClaims);
         }
 
         var descriptor = new SecurityTokenDescriptor

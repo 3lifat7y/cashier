@@ -19,4 +19,18 @@ public abstract class AuditableEntity<TKey> : BaseEntity<TKey>
     public DateTime? DeletedAtUtc { get; set; }
 
     public int? DeletedByUserId { get; set; }
+
+    /// <summary>
+    /// Owning platform tenant ID for multi-tenant isolation. Nullable for legacy single-store records.
+    /// </summary>
+    public Guid? TenantId { get; set; }
+
+    /// <summary>
+    /// Client-safe globally unique identifier used for conflict-free offline SQLite synchronization.
+    /// </summary>
+    public Guid SyncId { get; set; } = Guid.NewGuid();
+
+    public long SyncVersion { get; set; } = 1;
+
+    public string? OriginDeviceId { get; set; }
 }

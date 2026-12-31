@@ -24,15 +24,18 @@ public class PlatformAuthService : IPlatformAuthService
     private readonly PlatformDbContext _db;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IPlatformJwtService _jwtService;
+    private readonly IEnumerable<ITenantModuleProvisioner> _provisioners;
 
     public PlatformAuthService(
         PlatformDbContext db,
         IPasswordHasher passwordHasher,
-        IPlatformJwtService jwtService)
+        IPlatformJwtService jwtService,
+        IEnumerable<ITenantModuleProvisioner>? provisioners = null)
     {
         _db = db;
         _passwordHasher = passwordHasher;
         _jwtService = jwtService;
+        _provisioners = provisioners ?? [];
     }
 
     public async Task<AuthResponse> RegisterAsync(RegisterTenantRequest request, CancellationToken cancellationToken = default)
@@ -123,7 +126,8 @@ public class PlatformAuthService : IPlatformAuthService
 
         await _db.SaveChangesAsync(cancellationToken);
 
-        var (token, expiresAtUtc) = _jwtService.GenerateToken(owner, tenant, mainBranch, enabledModules);
+        var extraClaims = await RunProvisionerAsync(service.Key, p => p.ProvisionTenantAsync(tenant, mainBranch, owner, cancellationToken));
+        var (token, expiresAtUtc) = _jwtService.GenerateToken(owner, tenant, mainBranch, enabledModules, extraClaims);
 
         return new AuthResponse(
             AccessToken: token,
@@ -177,7 +181,8 @@ public class PlatformAuthService : IPlatformAuthService
         var service = ServiceCatalog.FindByKey(user.Tenant.BusinessType);
         var routePrefix = service?.RoutePrefix ?? "/cashier";
 
-        var (token, expiresAtUtc) = _jwtService.GenerateToken(user, user.Tenant, branch, enabledModules);
+        var extraClaims = await RunProvisionerAsync(user.Tenant.BusinessType, p => p.GetUserClaimsAsync(user.Tenant, user, cancellationToken));
+        var (token, expiresAtUtc) = _jwtService.GenerateToken(user, user.Tenant, branch, enabledModules, extraClaims);
 
         return new AuthResponse(
             AccessToken: token,
@@ -302,6 +307,16 @@ public class PlatformAuthService : IPlatformAuthService
             device.LastSyncedAtUtc,
             device.LastPulledVersion,
             device.IsActive);
+    }
+
+    private async Task<IReadOnlyList<System.Security.Claims.Claim>> RunProvisionerAsync(
+        string businessType,
+        Func<ITenantModuleProvisioner, Task<IReadOnlyList<System.Security.Claims.Claim>>> action)
+    {
+        var provisioner = _provisioners.FirstOrDefault(p =>
+            p.BusinessType.Equals(businessType, StringComparison.OrdinalIgnoreCase));
+
+        return provisioner is null ? [] : await action(provisioner);
     }
 
     private static TenantSummaryDto MapTenant(Tenant tenant, string routePrefix, IReadOnlyList<string> enabledModules) =>

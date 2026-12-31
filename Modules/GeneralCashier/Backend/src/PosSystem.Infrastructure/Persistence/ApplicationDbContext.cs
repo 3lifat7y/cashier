@@ -9,13 +9,22 @@ namespace PosSystem.Infrastructure.Persistence;
 public class ApplicationDbContext : DbContext, IApplicationDbContext
 {
     private readonly AuditableEntitySaveChangesInterceptor _auditableInterceptor;
+    private readonly ICurrentUserService? _currentUserService;
+
+    /// <summary>
+    /// Evaluated per-query by EF Core global query filters for multi-tenant isolation.
+    /// Null when running in single-store legacy mode or unauthenticated system tasks.
+    /// </summary>
+    public Guid? CurrentTenantId => _currentUserService?.TenantId;
 
     public ApplicationDbContext(
         DbContextOptions<ApplicationDbContext> options,
-        AuditableEntitySaveChangesInterceptor auditableInterceptor)
+        AuditableEntitySaveChangesInterceptor auditableInterceptor,
+        ICurrentUserService? currentUserService = null)
         : base(options)
     {
         _auditableInterceptor = auditableInterceptor;
+        _currentUserService = currentUserService;
     }
 
     public DbSet<AppUser> AppUsers => Set<AppUser>();
@@ -51,19 +60,40 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.HasSequence<long>("BarcodeSequence")
-            .StartsAt(100001)
-            .IncrementsBy(1);
+        if (Database.IsSqlServer())
+        {
+            modelBuilder.HasSequence<long>("BarcodeSequence")
+                .StartsAt(100001)
+                .IncrementsBy(1);
 
-        modelBuilder.HasSequence<long>("SalesInvoiceSequence")
-            .StartsAt(1)
-            .IncrementsBy(1);
+            modelBuilder.HasSequence<long>("SalesInvoiceSequence")
+                .StartsAt(1)
+                .IncrementsBy(1);
 
-        modelBuilder.HasSequence<long>("ReturnInvoiceSequence")
-            .StartsAt(1)
-            .IncrementsBy(1);
+            modelBuilder.HasSequence<long>("ReturnInvoiceSequence")
+                .StartsAt(1)
+                .IncrementsBy(1);
+        }
 
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+
+        // Override soft-delete query filters to combine soft-delete + tenant isolation on all auditable roots.
+        modelBuilder.Entity<AppUser>().HasQueryFilter(e => !e.IsDeleted && (CurrentTenantId == null || e.TenantId == CurrentTenantId));
+        modelBuilder.Entity<Category>().HasQueryFilter(e => !e.IsDeleted && (CurrentTenantId == null || e.TenantId == CurrentTenantId));
+        modelBuilder.Entity<Customer>().HasQueryFilter(e => !e.IsDeleted && (CurrentTenantId == null || e.TenantId == CurrentTenantId));
+        modelBuilder.Entity<Product>().HasQueryFilter(e => !e.IsDeleted && (CurrentTenantId == null || e.TenantId == CurrentTenantId));
+        modelBuilder.Entity<PurchaseInvoice>().HasQueryFilter(e => !e.IsDeleted && (CurrentTenantId == null || e.TenantId == CurrentTenantId));
+        modelBuilder.Entity<Return>().HasQueryFilter(e => !e.IsDeleted && (CurrentTenantId == null || e.TenantId == CurrentTenantId));
+        modelBuilder.Entity<SalesInvoice>().HasQueryFilter(e => !e.IsDeleted && (CurrentTenantId == null || e.TenantId == CurrentTenantId));
+        modelBuilder.Entity<Supplier>().HasQueryFilter(e => !e.IsDeleted && (CurrentTenantId == null || e.TenantId == CurrentTenantId));
+        modelBuilder.Entity<SystemAuthSetting>().HasQueryFilter(e => !e.IsDeleted && (CurrentTenantId == null || e.TenantId == CurrentTenantId));
+
+        // Keep child line-item filters aligned with parent soft-delete + tenant isolation.
+        modelBuilder.Entity<PurchaseInvoiceItem>().HasQueryFilter(i => !i.PurchaseInvoice!.IsDeleted && (CurrentTenantId == null || i.PurchaseInvoice.TenantId == CurrentTenantId));
+        modelBuilder.Entity<ReturnItem>().HasQueryFilter(i => !i.Return!.IsDeleted && (CurrentTenantId == null || i.Return.TenantId == CurrentTenantId));
+        modelBuilder.Entity<SalePayment>().HasQueryFilter(p => !p.SalesInvoice!.IsDeleted && (CurrentTenantId == null || p.SalesInvoice.TenantId == CurrentTenantId));
+        modelBuilder.Entity<SalesInvoiceItem>().HasQueryFilter(i => !i.SalesInvoice!.IsDeleted && (CurrentTenantId == null || i.SalesInvoice.TenantId == CurrentTenantId));
+
         base.OnModelCreating(modelBuilder);
     }
 }

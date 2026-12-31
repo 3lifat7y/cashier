@@ -9,4 +9,8 @@ public interface ICurrentUserService
     string? Username { get; }
     string? Role { get; }
     bool IsAuthenticated { get; }
+    Guid? TenantId => null;
+    Guid? BranchId => null;
+    string? StoreName => null;
+    string? BusinessType => null;
 }
