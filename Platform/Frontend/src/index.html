@@ -1,20 +1,26 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="utf-8">
   <title>cashier — منصة إدارة الأنشطة التجارية</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="منصة cashier لإدارة نقاط البيع والمخزون والمبيعات أونلاين وأوفلاين مع المزامنة.">
-  <meta name="theme-color" content="#1C1426">
+  <meta name="theme-color" content="#FBFBF8">
   <script>
     (function () {
       try {
-        var theme = localStorage.getItem('cashier_platform_theme');
-        if (!theme) {
-          theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        var theme = localStorage.getItem('cashier_platform_theme') || localStorage.getItem('younes_pos_theme');
+        if (theme !== 'dark' && theme !== 'light') {
+          theme = 'light';
         }
         document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.classList.remove('light', 'dark');
+        document.documentElement.classList.add(theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          meta.setAttribute('content', theme === 'dark' ? '#000000' : '#FBFBF8');
+        }
       } catch (e) {}
     })();
   </script>

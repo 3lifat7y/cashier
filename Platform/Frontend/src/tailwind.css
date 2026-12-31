@@ -3,12 +3,21 @@
 
 @theme {
   --font-sans: 'IBM Plex Sans Arabic', 'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --color-deep-plum: #100B18;
-  --color-dark-purple: #1C1426;
-  --color-muted-purple: #30213D;
-  --color-purple-border: #453157;
-  --color-golden-yellow: #F2BE45;
-  --color-warm-gold: #D99B32;
-  --color-off-white: #F4EFF8;
-  --color-muted-text: #B9AFC2;
+
+  /* WW/Studio System Palette */
+  --color-canvas: #FBFBF8;
+  --color-mist: #DBE3E9;
+  --color-cornflower: #6AA6DA;
+  --color-pear: #E1E5AC;
+  --color-ink-black: #000000;
+
+  /* Mapped legacy theme tokens so GeneralCashier inherits the new palette automatically */
+  --color-deep-plum: #FBFBF8;
+  --color-dark-purple: #FFFFFF;
+  --color-muted-purple: #DBE3E9;
+  --color-purple-border: #C4D0DA;
+  --color-golden-yellow: #6AA6DA;
+  --color-warm-gold: #4E8EC6;
+  --color-off-white: #000000;
+  --color-muted-text: #4B5966;
 }

@@ -5,17 +5,24 @@
   --font-arabic: 'IBM Plex Sans Arabic', 'Tajawal', sans-serif;
   --font-cairo: 'IBM Plex Sans Arabic', 'Tajawal', sans-serif;
 
-  --color-deep-plum: #100B18;
-  --color-dark-purple: #1C1426;
-  --color-muted-purple: #30213D;
-  --color-purple-border: #453157;
-  --color-golden-yellow: #F2BE45;
-  --color-warm-gold: #D99B32;
-  --color-off-white: #F4EFF8;
-  --color-muted-text: #B9AFC2;
+  /* WW/Studio System Palette */
+  --color-canvas: #FBFBF8;
+  --color-mist: #DBE3E9;
+  --color-cornflower: #6AA6DA;
+  --color-pear: #E1E5AC;
+  --color-ink-black: #000000;
 
-  --color-status-success: #22C55E;
-  --color-status-warning: #F59E0B;
-  --color-status-danger: #EF4444;
-  --color-status-info: #3B82F6;
+  --color-deep-plum: #FBFBF8;
+  --color-dark-purple: #FFFFFF;
+  --color-muted-purple: #DBE3E9;
+  --color-purple-border: #C4D0DA;
+  --color-golden-yellow: #6AA6DA;
+  --color-warm-gold: #4C8DC6;
+  --color-off-white: #000000;
+  --color-muted-text: #2B3640;
+
+  --color-status-success: #16A34A;
+  --color-status-warning: #B45309;
+  --color-status-danger: #DC2626;
+  --color-status-info: #2B6CA3;
 }

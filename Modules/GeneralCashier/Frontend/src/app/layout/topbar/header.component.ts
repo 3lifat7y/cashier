@@ -46,7 +46,7 @@ import { getActiveStoreName } from '../../core/utils/store-branding';
       </div>
 
       <!-- EXACT HORIZONTAL CENTER: Live Cairo Operational Date & Time (English Numerals 0-9) -->
-      <div class="hidden sm:flex absolute left-1/2 -translate-x-1/2 items-center gap-3 px-3.5 py-1.5 rounded-xl bg-[#30213D]/70 border border-[#453157] shadow-inner text-xs z-10 pointer-events-none sm:pointer-events-auto">
+      <div class="hidden xl:flex absolute left-1/2 -translate-x-1/2 items-center gap-3 px-3.5 py-1.5 rounded-xl bg-[#30213D]/70 border border-[#453157] shadow-inner text-xs z-10 pointer-events-none xl:pointer-events-auto">
         <!-- Cairo Date (Localized Arabic with English Digits) -->
         <div class="flex items-center gap-1.5 text-[#E2D9EC]">
           <svg class="w-3.5 h-3.5 text-[#F2BE45]/90 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -1,36 +1,53 @@
+/* ========================================================================= */
+/* cashier Full-System Palette                                               */
+/* Canvas #FBFBF8 | Mist #DBE3E9 | Cornflower #6AA6DA | Pear #E1E5AC | Black #000000 */
+/* ========================================================================= */
+
 :root,
-[data-theme="dark"] {
-  --app-bg: #100B18;
-  --surface-card: #1C1426;
-  --surface-muted: #281C36;
-  --surface-hover: #352548;
-  --border-color: #453157;
-  --text-primary: #F4EFF8;
-  --text-secondary: #B9AFC2;
-  --text-muted: #8E829B;
-  --accent: #F2BE45;
-  --accent-hover: #D99B32;
-  --accent-text: #1C1426;
-  --status-success: #22C55E;
-  --status-warning: #F59E0B;
-  --status-danger: #EF4444;
+[data-theme="light"] {
+  /* Platform Semantic Tokens */
+  --app-bg: #FBFBF8;
+  --surface-card: #FFFFFF;
+  --surface-muted: #EFF3F6;
+  --surface-mist: #DBE3E9;
+  --surface-hover: #DBE3E9;
+  --border-color: #DBE3E9;
+  --border-strong: #BFCBD5;
+  --text-primary: #000000;
+  --text-secondary: #2B3640;
+  --text-muted: #566573;
+  --accent: #6AA6DA;
+  --accent-hover: #4C8DC6;
+  --accent-text: #000000;
+  --accent-pear: #E1E5AC;
+  --accent-pear-hover: #D4D993;
+  --accent-pear-text: #000000;
+  --status-success: #16A34A;
+  --status-warning: #B45309;
+  --status-danger: #DC2626;
 }
 
-[data-theme="light"] {
-  --app-bg: #F7F5FA;
-  --surface-card: #FFFFFF;
-  --surface-muted: #F1EBF7;
-  --surface-hover: #E7DCEF;
-  --border-color: #DECFEF;
-  --text-primary: #1C1028;
-  --text-secondary: #554168;
-  --text-muted: #76638C;
-  --accent: #D99B32;
-  --accent-hover: #B45309;
-  --accent-text: #FFFFFF;
-  --status-success: #16A34A;
-  --status-warning: #D97706;
-  --status-danger: #DC2626;
+[data-theme="dark"] {
+  /* Dark Mode Derived Strictly From Black #000000 + Cornflower #6AA6DA + Pear #E1E5AC + Mist #DBE3E9 + Canvas #FBFBF8 */
+  --app-bg: #000000;
+  --surface-card: #0E1318;
+  --surface-muted: #171F26;
+  --surface-mist: #1F2A33;
+  --surface-hover: #23303B;
+  --border-color: #2B3945;
+  --border-strong: #3E5263;
+  --text-primary: #FBFBF8;
+  --text-secondary: #DBE3E9;
+  --text-muted: #99AAB8;
+  --accent: #6AA6DA;
+  --accent-hover: #83B8E5;
+  --accent-text: #000000;
+  --accent-pear: #E1E5AC;
+  --accent-pear-hover: #EAEEBF;
+  --accent-pear-text: #000000;
+  --status-success: #4ADE80;
+  --status-warning: #E1E5AC;
+  --status-danger: #F87171;
 }
 
 * {
@@ -40,8 +57,329 @@
 html, body {
   margin: 0;
   padding: 0;
-  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: 'IBM Plex Sans Arabic', 'Tajawal', system-ui, -apple-system, 'Segoe UI', sans-serif;
   background-color: var(--app-bg);
   color: var(--text-primary);
   min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========================================================================= */
+/* Global Mapping of GeneralCashier Legacy Arbitrary Hex Utilities           */
+/* Ensures ZERO leftover purple/gold across Dashboard, POS, Sales, Inventory,*/
+/* Products, Purchases, Customers, Returns, Settings, Modals & Drawers.      */
+/* ========================================================================= */
+
+[data-theme="light"],
+[data-theme="dark"] {
+  /* Backgrounds */
+  .bg-\[\#100B18\],
+  .bg-\[\#120B1A\] {
+    background-color: var(--app-bg) !important;
+  }
+
+  .bg-\[\#1C1426\],
+  .bg-\[\#171020\],
+  .bg-\[\#171020\]\/70,
+  .bg-\[\#171020\]\/80,
+  .bg-\[\#171020\]\/90,
+  .bg-\[\#1C1426\]\/95,
+  .bg-\[\#1C1426\]\/70,
+  .bg-\[\#1C1426\]\/60,
+  .bg-\[\#1C1426\]\/50,
+  .bg-\[\#1C1426\]\/40 {
+    background-color: var(--surface-card) !important;
+  }
+
+  .bg-\[\#30213D\],
+  .bg-\[\#281A38\],
+  .bg-\[\#150E1F\],
+  .bg-\[\#30213D\]\/15,
+  .bg-\[\#30213D\]\/30,
+  .bg-\[\#30213D\]\/40,
+  .bg-\[\#30213D\]\/50,
+  .bg-\[\#30213D\]\/60,
+  .bg-\[\#30213D\]\/70 {
+    background-color: var(--surface-muted) !important;
+  }
+
+  .bg-\[\#453157\],
+  .bg-\[\#3C2B4D\] {
+    background-color: var(--surface-mist) !important;
+  }
+
+  /* Highlight Pear Surfaces */
+  .bg-\[\#2A1D38\],
+  .bg-\[\#F2BE45\]\/10,
+  .bg-\[\#F2BE45\]\/15,
+  .bg-\[\#F2BE45\]\/20 {
+    background-color: rgba(225, 229, 172, 0.35) !important;
+  }
+
+  /* Backdrops */
+  .bg-\[\#100B18\]\/80,
+  .bg-\[\#100B18\]\/90,
+  .bg-\[\#100B18\]\/50 {
+    background-color: rgba(0, 0, 0, 0.45) !important;
+  }
+
+  /* Primary Accent Buttons & Chips (Cornflower #6AA6DA + Black #000000) */
+  .bg-\[\#F2BE45\],
+  .bg-\[\#D99B32\],
+  .from-\[\#D99B32\].to-\[\#F2BE45\],
+  .bg-gradient-to-r.from-\[\#D99B32\].to-\[\#F2BE45\],
+  .bg-gradient-to-r.from-\[\#F2BE45\].via-\[\#EAB308\].to-\[\#D99B32\] {
+    background-image: none !important;
+    background-color: #6AA6DA !important;
+    color: #000000 !important;
+  }
+
+  button.bg-\[\#F2BE45\]:hover:not(:disabled),
+  .hover\:bg-\[\#D99B32\]:hover,
+  .hover\:bg-\[\#F2BE45\]:hover {
+    background-color: var(--accent-hover) !important;
+    color: #000000 !important;
+  }
+
+  /* Sidebar Active Item (Cornflower #6AA6DA + Black #000000) */
+  .active-nav-item {
+    background: #6AA6DA !important;
+    background-color: #6AA6DA !important;
+    color: #000000 !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+  }
+
+  .active-nav-item span,
+  .active-nav-item svg {
+    color: #000000 !important;
+    stroke: #000000 !important;
+  }
+
+  /* Borders */
+  .border-\[\#453157\],
+  .border-\[\#453157\]\/40,
+  .border-\[\#453157\]\/50,
+  .border-\[\#453157\]\/60,
+  .border-\[\#1C1426\] {
+    border-color: var(--border-color) !important;
+  }
+
+  .border-\[\#5D4375\] {
+    border-color: var(--border-strong) !important;
+  }
+
+  .border-\[\#F2BE45\],
+  .border-\[\#F2BE45\]\/15,
+  .border-\[\#F2BE45\]\/20,
+  .border-\[\#F2BE45\]\/30,
+  .border-\[\#F2BE45\]\/40,
+  .border-\[\#F2BE45\]\/50,
+  .border-\[\#F2BE45\]\/60,
+  .border-\[\#F2BE45\]\/70,
+  .border-\[\#D99B32\],
+  .border-\[\#D99B32\]\/40,
+  .border-\[\#D99B32\]\/60,
+  .border-\[\#D99B32\]\/70 {
+    border-color: #6AA6DA !important;
+  }
+
+  .divide-\[\#453157\],
+  .divide-\[\#453157\]\/40 > :not([hidden]) ~ :not([hidden]),
+  .divide-\[\#453157\]\/60 > :not([hidden]) ~ :not([hidden]) {
+    border-color: var(--border-color) !important;
+  }
+
+  /* Typography */
+  .text-\[\#F4EFF8\],
+  .text-\[\#E2D9EC\],
+  .text-\[\#E5DEEC\] {
+    color: var(--text-primary) !important;
+  }
+
+  .text-\[\#B9AFC2\] {
+    color: var(--text-secondary) !important;
+  }
+
+  .text-\[\#8E829B\],
+  .text-\[\#6B5A7D\],
+  .text-\[\#A69AA8\] {
+    color: var(--text-muted) !important;
+  }
+
+  /* Brand Accent Text */
+  .text-\[\#F2BE45\],
+  .text-\[\#F2BE45\]\/90,
+  .text-\[\#D99B32\],
+  .text-\[\#D99B32\]\/70,
+  .text-\[\#D99B32\]\/80,
+  .text-\[\#C084FC\],
+  .text-\[\#A855F7\],
+  .text-\[\#F59E0B\],
+  .text-\[\#FB923C\] {
+    color: #2B6CA3 !important;
+  }
+
+  .bg-\[\#D99B32\]\/80,
+  .bg-\[\#F2BE45\]\/80 {
+    background-color: #6AA6DA !important;
+  }
+
+  .border-t-\[\#F2BE45\],
+  .border-t-\[\#A855F7\],
+  .border-t-\[\#F59E0B\],
+  .border-t-\[\#FB923C\] {
+    border-top-color: #6AA6DA !important;
+  }
+
+  .border-t-\[\#F59E0B\] {
+    border-top-color: #E1E5AC !important;
+  }
+
+  .text-\[\#1C1426\] {
+    color: #000000 !important;
+  }
+
+  /* Hover States */
+  .hover\:bg-\[\#30213D\]:hover,
+  .hover\:bg-\[\#30213D\]\/40:hover,
+  .hover\:bg-\[\#30213D\]\/50:hover,
+  .hover\:bg-\[\#30213D\]\/60:hover,
+  .hover\:bg-\[\#30213D\]\/70:hover,
+  .hover\:bg-\[\#453157\]:hover {
+    background-color: var(--surface-hover) !important;
+  }
+
+  .hover\:text-\[\#F2BE45\]:hover {
+    color: #2B6CA3 !important;
+  }
+
+  .hover\:text-\[\#F4EFF8\]:hover {
+    color: var(--text-primary) !important;
+  }
+
+  .hover\:border-\[\#F2BE45\]:hover {
+    border-color: #6AA6DA !important;
+  }
+
+  /* Focus Rings */
+  .focus\:ring-\[\#F2BE45\]:focus,
+  .focus\:border-\[\#F2BE45\]:focus {
+    border-color: #6AA6DA !important;
+    --tw-ring-color: #6AA6DA !important;
+  }
+
+  /* Table Headers */
+  thead.bg-\[\#30213D\],
+  thead {
+    background-color: var(--surface-mist) !important;
+    border-bottom: 1px solid var(--border-strong) !important;
+  }
+
+  thead th {
+    color: var(--text-primary) !important;
+    font-weight: 700 !important;
+  }
+
+  /* Inputs */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+  select,
+  textarea {
+    background-color: var(--surface-card) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):focus,
+  select:focus,
+  textarea:focus {
+    border-color: #6AA6DA !important;
+    outline: none;
+  }
+
+  /* Secondary Buttons */
+  button.bg-\[\#30213D\],
+  a.bg-\[\#30213D\],
+  button[variant="secondary"] {
+    background-color: var(--surface-mist) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-strong) !important;
+  }
+
+  /* Keyboard shortcuts */
+  kbd {
+    background-color: var(--surface-mist) !important;
+    border-color: var(--border-strong) !important;
+    color: var(--text-primary) !important;
+  }
+}
+
+/* Keep Pear/Cornflower accent text crisp in Dark Mode */
+[data-theme="dark"] {
+  .text-\[\#F2BE45\],
+  .text-\[\#F2BE45\]\/90,
+  .text-\[\#D99B32\],
+  .text-\[\#D99B32\]\/70,
+  .text-\[\#D99B32\]\/80,
+  .text-\[\#C084FC\],
+  .text-\[\#A855F7\],
+  .text-\[\#F59E0B\],
+  .text-\[\#FB923C\],
+  .hover\:text-\[\#F2BE45\]:hover {
+    color: #6AA6DA !important;
+  }
+
+  .bg-\[\#2A1D38\],
+  .bg-\[\#F2BE45\]\/10,
+  .bg-\[\#F2BE45\]\/15,
+  .bg-\[\#F2BE45\]\/20 {
+    background-color: rgba(225, 229, 172, 0.16) !important;
+  }
+
+  button.bg-\[\#F2BE45\],
+  button.bg-\[\#D99B32\] {
+    background-color: #6AA6DA !important;
+    color: #000000 !important;
+  }
+}
+
+/* Semantic Status Readability in Light Mode */
+[data-theme="light"] {
+  .bg-\[\#78350F\],
+  .bg-\[\#78350F\]\/20,
+  .bg-\[\#78350F\]\/30,
+  .bg-\[\#78350F\]\/40 {
+    background-color: #E1E5AC !important;
+    border-color: #C8CE83 !important;
+  }
+
+  .text-\[\#FCD34D\],
+  .text-\[\#FDBA74\],
+  .text-\[\#FDE68A\] {
+    color: #000000 !important;
+  }
+
+  .bg-\[\#7F1D1D\],
+  .bg-\[\#7F1D1D\]\/20,
+  .bg-\[\#7F1D1D\]\/30 {
+    background-color: #FEE2E2 !important;
+    border-color: #FCA5A5 !important;
+  }
+
+  .text-\[\#FCA5A5\],
+  .text-\[\#F87171\] {
+    color: #7F1D1D !important;
+  }
+
+  .bg-\[\#14532D\],
+  .bg-\[\#14532D\]\/30,
+  .bg-\[\#14532D\]\/40 {
+    background-color: #DCFCE7 !important;
+    border-color: #86EFAC !important;
+  }
+
+  .text-\[\#4ADE80\],
+  .text-\[\#86EFAC\] {
+    color: #14532D !important;
+  }
 }

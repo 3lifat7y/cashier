@@ -115,8 +115,8 @@ const FALLBACK_SERVICES: ServiceDefinition[] = [
       <main class="max-w-6xl mx-auto px-4 py-10 sm:py-16 space-y-14">
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-3xl border border-[var(--border-color)] bg-[var(--surface-card)] p-6 sm:p-12">
           <div class="lg:col-span-7 space-y-5">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border-color)] bg-[var(--surface-muted)] text-xs text-[var(--text-secondary)]">
-              <span class="w-2 h-2 rounded-full bg-[var(--status-success)]"></span>
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border-color)] bg-[var(--accent-pear)] text-[var(--accent-pear-text)] text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-[var(--text-primary)]"></span>
               يعمل أونلاين أو أوفلاين (SQLite) مع مزامنة
             </span>
 
@@ -156,10 +156,10 @@ const FALLBACK_SERVICES: ServiceDefinition[] = [
               <div class="font-semibold">مزامنة ذكية</div>
               <div class="text-[var(--text-muted)]">SQLite محلي + Cloud بدون تضارب</div>
             </div>
-            <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-muted)] p-4 space-y-1.5">
-              <div class="text-lg font-bold text-[var(--status-warning)]">Branding</div>
+            <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--accent-pear)] text-[#000000] p-4 space-y-1.5">
+              <div class="text-lg font-bold">Branding</div>
               <div class="font-semibold">باسم محلك بالكامل</div>
-              <div class="text-[var(--text-muted)]">الهيدر، التاب، الفواتير والطباعة</div>
+              <div class="text-black/75">الهيدر، التاب، الفواتير والطباعة</div>
             </div>
             <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-muted)] p-4 space-y-1.5">
               <div class="text-lg font-bold text-[var(--text-primary)]">Modular</div>

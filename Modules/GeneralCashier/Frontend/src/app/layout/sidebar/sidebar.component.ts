@@ -182,16 +182,16 @@ export interface NavSection {
   `,
   styles: [`
     .active-nav-item {
-      background-color: #F2BE45 !important;
-      color: #1C1426 !important;
+      background-color: #6AA6DA !important;
+      color: #000000 !important;
       font-weight: 700 !important;
       box-shadow: none !important;
     }
     .active-nav-item span {
-      color: #1C1426 !important;
+      color: #000000 !important;
     }
     .active-nav-item svg {
-      stroke: #1C1426 !important;
+      stroke: #000000 !important;
     }
   `]
 })

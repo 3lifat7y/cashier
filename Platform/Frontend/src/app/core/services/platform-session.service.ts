@@ -74,6 +74,12 @@ export class PlatformSessionService {
     const next = this.theme() === 'dark' ? 'light' : 'dark';
     this.theme.set(next);
     document.documentElement.setAttribute('data-theme', next);
+    document.documentElement.classList.remove('light', 'dark');
+    document.documentElement.classList.add(next);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', next === 'dark' ? '#000000' : '#FBFBF8');
+    }
     try {
       localStorage.setItem(THEME_KEY, next);
     } catch {
@@ -107,9 +113,9 @@ export class PlatformSessionService {
       const attr = document.documentElement.getAttribute('data-theme');
       if (attr === 'light' || attr === 'dark') return attr;
       const stored = localStorage.getItem(THEME_KEY);
-      return stored === 'light' ? 'light' : 'dark';
+      return stored === 'dark' ? 'dark' : 'light';
     } catch {
-      return 'dark';
+      return 'light';
     }
   }
 }
