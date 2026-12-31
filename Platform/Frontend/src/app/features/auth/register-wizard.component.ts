@@ -73,12 +73,12 @@ const DEFAULT_SERVICES: ServiceDefinition[] = [
             </span>
             <span class="font-bold text-2xl tracking-tight">cashier</span>
           </a>
-          <p class="text-xs text-[var(--text-secondary)]">أنشئ حسابك في 3 خطوات وابدأ باستخدام الكاشير فوراً</p>
+          <p class="text-xs text-[var(--text-secondary)]">أنشئ حسابك في 4 خطوات: البيانات ← المجال ← بيانات الكاشير ← الباقة والدفع</p>
         </div>
 
         <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-card)] p-6 sm:p-8 space-y-6">
           <!-- Stepper -->
-          <div class="grid grid-cols-3 gap-2 text-xs">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
             @for (label of stepLabels; track label; let idx = $index) {
               <div
                 class="rounded-xl border px-2.5 py-2.5 text-center font-semibold transition"
@@ -259,8 +259,8 @@ const DEFAULT_SERVICES: ServiceDefinition[] = [
                   step() < 3
                     ? 'التالي'
                     : loading()
-                      ? 'جاري تجهيز الكاشير...'
-                      : 'إنشاء وفتح الكاشير'
+                      ? 'جاري حفظ الحساب...'
+                      : 'التالي: اختيار الباقة والدفع'
                 }}
               </button>
             </div>
@@ -282,7 +282,7 @@ export class RegisterWizardComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  readonly stepLabels = ['البيانات', 'المجال', 'اسم الكاشير'];
+  readonly stepLabels = ['البيانات', 'المجال', 'بيانات الكاشير', 'الباقة والدفع'];
   readonly step = signal<1 | 2 | 3>(1);
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -381,7 +381,7 @@ export class RegisterWizardComponent implements OnInit {
         next: (res) => {
           this.session.saveSession(res);
           this.loading.set(false);
-          this.router.navigateByUrl(res.redirectRoute || '/cashier');
+          this.router.navigateByUrl('/onboarding/payment');
         },
         error: (err) => {
           this.loading.set(false);

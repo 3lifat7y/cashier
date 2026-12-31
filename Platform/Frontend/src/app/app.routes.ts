@@ -22,6 +22,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/auth/register-wizard.component').then((m) => m.RegisterWizardComponent),
   },
+  {
+    path: 'onboarding/payment',
+    canActivate: [platformAuthGuard],
+    loadComponent: () =>
+      import('./features/auth/onboarding-payment.component').then((m) => m.OnboardingPaymentComponent),
+  },
 
   // Super Admin Console (Dashboard, Users & Cards, Plans, Payments, Lifecycle, Settings)
   {
