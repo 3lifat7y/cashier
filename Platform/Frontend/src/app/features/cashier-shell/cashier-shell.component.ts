@@ -1,14 +1,15 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CommonModule, DatePipe } from '@angular/common';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { PlatformApiService } from '../../core/services/platform-api.service';
 import { PlatformSessionService } from '../../core/services/platform-session.service';
+import { AdminApiService, PaymentMethodConfig, SubscriptionPlan, TenantSubscription } from '../../core/services/admin-api.service';
 
 @Component({
   selector: 'app-cashier-shell',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, DatePipe],
   template: `
     <div class="min-h-screen bg-[var(--app-bg)] text-[var(--text-primary)]">
       <!-- Dynamic Store Header -->
@@ -190,6 +191,74 @@ import { PlatformSessionService } from '../../core/services/platform-session.ser
             </div>
           </div>
         </div>
+
+        <!-- Subscription Status & Manual Payment Proof Submission -->
+        <section class="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-card)] p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-bold text-base">باقتي واشتراكي</h2>
+            @if (subscription(); as sub) {
+              <span class="px-3 py-1 rounded-full bg-[var(--accent-pear)] text-[#000000] text-xs font-bold">
+                {{ sub.planNameAr }} • {{ sub.status }} • متبقي {{ sub.daysRemaining }} يوم
+              </span>
+            }
+          </div>
+
+          @if (subscription(); as sub) {
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div class="rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)] p-3">
+                <div class="text-[var(--text-muted)]">تاريخ الانتهاء</div>
+                <div class="font-mono font-bold mt-0.5">{{ sub.expiresAtUtc | date:'yyyy-MM-dd' }}</div>
+              </div>
+              <div class="rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)] p-3">
+                <div class="text-[var(--text-muted)]">الحد الأقصى للفروع</div>
+                <div class="font-bold mt-0.5">{{ sub.maxBranches }} فرع</div>
+              </div>
+              <div class="rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)] p-3">
+                <div class="text-[var(--text-muted)]">الحد الأقصى للمستخدمين</div>
+                <div class="font-bold mt-0.5">{{ sub.maxUsers }} مستخدم</div>
+              </div>
+              <div class="rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)] p-3">
+                <div class="text-[var(--text-muted)]">أجهزة المزامنة</div>
+                <div class="font-bold mt-0.5">{{ sub.maxDevices }} جهاز</div>
+              </div>
+            </div>
+          }
+
+          @if (paymentMethods().length > 0 && plans().length > 0) {
+            <div class="pt-3 border-t border-[var(--border-color)] space-y-3 text-xs">
+              <div class="font-semibold">تجديد أو ترقية الباقة (رفع إثبات التحويل اليدوي)</div>
+              @if (paymentMessage()) {
+                <div class="rounded-xl border border-[var(--accent)] bg-[var(--accent-pear)]/60 text-[#000000] px-3 py-2 font-semibold">
+                  {{ paymentMessage() }}
+                </div>
+              }
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <select [(ngModel)]="selectedPlanId" class="px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)]">
+                  @for (p of plans(); track p.id) {
+                    <option [ngValue]="p.id">{{ p.nameAr }} — {{ p.price }} {{ p.currency }}</option>
+                  }
+                </select>
+                <select [(ngModel)]="selectedMethodId" class="px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)]">
+                  @for (m of paymentMethods(); track m.id) {
+                    <option [ngValue]="m.id">{{ m.nameAr }}</option>
+                  }
+                </select>
+                <input type="text" [(ngModel)]="paymentRef" placeholder="رقم مرجع التحويل" class="px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)]" />
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <input type="file" accept=".png,.jpg,.jpeg,.webp,.pdf" (change)="onProofFileSelected($event)" class="text-xs" />
+                <button
+                  type="button"
+                  (click)="submitPaymentProof()"
+                  [disabled]="submittingPayment()"
+                  class="px-5 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] font-bold hover:opacity-90 disabled:opacity-60"
+                >
+                  {{ submittingPayment() ? 'جاري الإرسال...' : 'إرسال طلب التفعيل للمراجعة' }}
+                </button>
+              </div>
+            </div>
+          }
+        </section>
       </main>
     </div>
   `,
@@ -197,8 +266,19 @@ import { PlatformSessionService } from '../../core/services/platform-session.ser
 export class CashierShellComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(PlatformApiService);
+  private readonly adminApi = inject(AdminApiService);
   private readonly router = inject(Router);
   readonly session = inject(PlatformSessionService);
+
+  readonly subscription = signal<TenantSubscription | null>(null);
+  readonly plans = signal<SubscriptionPlan[]>([]);
+  readonly paymentMethods = signal<PaymentMethodConfig[]>([]);
+  readonly paymentMessage = signal<string | null>(null);
+  readonly submittingPayment = signal(false);
+  selectedPlanId = '';
+  selectedMethodId = '';
+  paymentRef = '';
+  selectedProofFile: File | null = null;
 
   readonly saving = signal(false);
   readonly syncBusy = signal(false);
@@ -237,6 +317,50 @@ export class CashierShellComponent implements OnInit {
     }
 
     this.loadSyncStatus();
+    this.adminApi.getMySubscription().subscribe({ next: (s) => this.subscription.set(s), error: () => {} });
+    this.adminApi.getPublicPlans().subscribe({
+      next: (list) => {
+        const paid = list.filter((p) => !p.isTrialPlan);
+        this.plans.set(paid);
+        if (paid.length) this.selectedPlanId = paid[0].id;
+      },
+      error: () => {},
+    });
+    this.adminApi.getPublicPaymentMethods().subscribe({
+      next: (list) => {
+        this.paymentMethods.set(list);
+        if (list.length) this.selectedMethodId = list[0].id;
+      },
+      error: () => {},
+    });
+  }
+
+  onProofFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.selectedProofFile = input.files?.[0] ?? null;
+  }
+
+  submitPaymentProof(): void {
+    if (!this.selectedPlanId || !this.selectedMethodId) return;
+    const fd = new FormData();
+    fd.append('planId', this.selectedPlanId);
+    fd.append('paymentMethodId', this.selectedMethodId);
+    if (this.paymentRef) fd.append('referenceNumber', this.paymentRef);
+    if (this.selectedProofFile) fd.append('proofFile', this.selectedProofFile);
+    this.submittingPayment.set(true);
+    this.paymentMessage.set(null);
+    this.adminApi.submitManualPayment(fd).subscribe({
+      next: () => {
+        this.submittingPayment.set(false);
+        this.paymentRef = '';
+        this.selectedProofFile = null;
+        this.paymentMessage.set('تم إرسال طلب الدفع وإثبات التحويل بنجاح! بانتظار مراجعة مدير المنصة.');
+      },
+      error: (err) => {
+        this.submittingPayment.set(false);
+        this.paymentMessage.set(err?.error?.detail ?? 'تعذّر إرسال طلب الدفع.');
+      },
+    });
   }
 
   saveProfile(): void {

@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ServiceDefinition } from '../../core/models/platform.models';
 import { PlatformApiService } from '../../core/services/platform-api.service';
 import { PlatformSessionService } from '../../core/services/platform-session.service';
+import { AdminApiService, SubscriptionPlan } from '../../core/services/admin-api.service';
 
 const FALLBACK_SERVICES: ServiceDefinition[] = [
   {
@@ -87,6 +88,14 @@ const FALLBACK_SERVICES: ServiceDefinition[] = [
             </button>
 
             @if (session.isAuthenticated()) {
+              @if (session.user()?.role === 'SuperAdmin') {
+                <a
+                  routerLink="/admin"
+                  class="px-4 py-2 rounded-xl bg-[var(--accent-pear)] text-[#000000] text-xs font-bold hover:opacity-90"
+                >
+                  لوحة الأدمن
+                </a>
+              }
               <a
                 routerLink="/cashier"
                 class="px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-semibold hover:opacity-90 transition"
@@ -181,7 +190,7 @@ const FALLBACK_SERVICES: ServiceDefinition[] = [
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             @for (service of services(); track service.key) {
               <div
-                class="rounded-2xl border p-5 bg-[var(--surface-card)] flex flex-col justify-between gap-4 transition"
+                class="rounded-2xl border p-5 bg-[var(--surface-card)] flex flex-col justify-between gap-4"
                 [class.border-[var(--accent)]]="service.isAvailable"
                 [class.border-[var(--border-color)]]="!service.isAvailable"
                 [class.opacity-80]="!service.isAvailable"
@@ -225,6 +234,62 @@ const FALLBACK_SERVICES: ServiceDefinition[] = [
             }
           </div>
         </section>
+
+        <!-- Plans & Pricing -->
+        @if (plans().length > 0) {
+          <section class="space-y-5">
+            <div class="space-y-1">
+              <h2 class="text-2xl font-bold">الباقات والأسعار</h2>
+              <p class="text-sm text-[var(--text-secondary)]">
+                ابدأ بتجربة مجانية واختر الباقة المناسبة لعدد فروعك وأجهزتك.
+              </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              @for (plan of plans(); track plan.id) {
+                <div
+                  class="rounded-2xl border bg-[var(--surface-card)] p-6 flex flex-col justify-between gap-4"
+                  [class.border-[var(--accent)]]="plan.allowOfflineSync"
+                  [class.border-[var(--border-color)]]="!plan.allowOfflineSync"
+                >
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <h3 class="font-bold text-lg">{{ plan.nameAr }}</h3>
+                      @if (plan.allowOfflineSync) {
+                        <span class="px-2.5 py-0.5 rounded-full bg-[var(--accent-pear)] text-[#000000] text-xs font-bold">
+                          أوفلاين + مزامنة
+                        </span>
+                      }
+                    </div>
+                    <div class="text-3xl font-black">
+                      {{ plan.price === 0 ? 'مجاناً' : plan.price }}
+                      @if (plan.price > 0) {
+                        <span class="text-sm font-semibold">{{ plan.currency }}</span>
+                      }
+                      <span class="text-xs font-normal text-[var(--text-muted)]"> / {{ plan.durationDays }} يوم</span>
+                    </div>
+                    <p class="text-xs text-[var(--text-secondary)]">{{ plan.descriptionAr }}</p>
+                    <div class="grid grid-cols-3 gap-1.5 text-[11px] text-center">
+                      <div class="rounded-lg bg-[var(--surface-muted)] p-1.5">فروع: <strong>{{ plan.maxBranches }}</strong></div>
+                      <div class="rounded-lg bg-[var(--surface-muted)] p-1.5">مستخدمين: <strong>{{ plan.maxUsers }}</strong></div>
+                      <div class="rounded-lg bg-[var(--surface-muted)] p-1.5">أجهزة: <strong>{{ plan.maxDevices }}</strong></div>
+                    </div>
+                    <ul class="space-y-1.5 text-xs text-[var(--text-secondary)]">
+                      @for (f of plan.features; track f) {
+                        <li>✓ {{ f }}</li>
+                      }
+                    </ul>
+                  </div>
+                  <a
+                    routerLink="/register"
+                    class="w-full text-center py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold hover:opacity-90"
+                  >
+                    ابدأ الآن
+                  </a>
+                </div>
+              }
+            </div>
+          </section>
+        }
       </main>
 
       <footer class="border-t border-[var(--border-color)] py-6 text-center text-xs text-[var(--text-muted)]">
@@ -235,10 +300,12 @@ const FALLBACK_SERVICES: ServiceDefinition[] = [
 })
 export class HomePageComponent implements OnInit {
   private readonly api = inject(PlatformApiService);
+  private readonly adminApi = inject(AdminApiService);
   private readonly router = inject(Router);
   readonly session = inject(PlatformSessionService);
 
   readonly services = signal<ServiceDefinition[]>(FALLBACK_SERVICES);
+  readonly plans = signal<SubscriptionPlan[]>([]);
 
   ngOnInit(): void {
     this.session.applyDocumentTitle(null);
@@ -251,6 +318,10 @@ export class HomePageComponent implements OnInit {
       error: () => {
         // Keep fallback list when API is offline
       },
+    });
+    this.adminApi.getPublicPlans().subscribe({
+      next: (list) => this.plans.set(list ?? []),
+      error: () => {},
     });
   }
 

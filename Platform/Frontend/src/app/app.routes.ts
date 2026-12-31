@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { platformAuthGuard } from './core/guards/platform-auth.guard';
+import { superAdminGuard } from './core/guards/super-admin.guard';
 import { sectionGuard } from '@modules/general-cashier/core/guards/section.guard';
 import { AppShellComponent } from '@modules/general-cashier/layout/shell/app-shell.component';
 
@@ -20,6 +21,14 @@ export const routes: Routes = [
     path: 'register',
     loadComponent: () =>
       import('./features/auth/register-wizard.component').then((m) => m.RegisterWizardComponent),
+  },
+
+  // Super Admin Console (Dashboard, Users & Cards, Plans, Payments, Lifecycle, Settings)
+  {
+    path: 'admin',
+    canActivate: [superAdminGuard],
+    loadComponent: () =>
+      import('./features/admin/admin-dashboard.component').then((m) => m.AdminDashboardComponent),
   },
 
   // Platform Tenant Branding & Store Name Settings

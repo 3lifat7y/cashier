@@ -18,6 +18,12 @@ public class PlatformDbContext : DbContext
     public DbSet<PlatformUser> PlatformUsers => Set<PlatformUser>();
     public DbSet<TenantModule> TenantModules => Set<TenantModule>();
     public DbSet<SyncDevice> SyncDevices => Set<SyncDevice>();
+    public DbSet<SubscriptionPlan> SubscriptionPlans => Set<SubscriptionPlan>();
+    public DbSet<TenantSubscription> TenantSubscriptions => Set<TenantSubscription>();
+    public DbSet<PaymentMethodConfig> PaymentMethods => Set<PaymentMethodConfig>();
+    public DbSet<SubscriptionPayment> SubscriptionPayments => Set<SubscriptionPayment>();
+    public DbSet<PlatformGeneralSetting> PlatformSettings => Set<PlatformGeneralSetting>();
+    public DbSet<BusinessTypeConfig> BusinessTypesConfig => Set<BusinessTypeConfig>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -108,6 +114,113 @@ public class PlatformDbContext : DbContext
                 .HasForeignKey(d => d.BranchId)
                 .OnDelete(DeleteBehavior.Restrict);
             entity.HasQueryFilter(d => !d.IsDeleted);
+        });
+
+        modelBuilder.Entity<SubscriptionPlan>(entity =>
+        {
+            entity.ToTable("PlatformSubscriptionPlans");
+            entity.HasKey(p => p.Id);
+            entity.Property(p => p.Code).IsRequired().HasMaxLength(50);
+            entity.HasIndex(p => p.Code).IsUnique();
+            entity.Property(p => p.NameAr).IsRequired().HasMaxLength(120);
+            entity.Property(p => p.DescriptionAr).HasMaxLength(500);
+            entity.Property(p => p.Currency).IsRequired().HasMaxLength(10);
+            entity.Property(p => p.Price).HasPrecision(18, 2);
+            entity.Property(p => p.TermsAr).HasMaxLength(2000);
+            entity.HasQueryFilter(p => !p.IsDeleted);
+        });
+
+        modelBuilder.Entity<TenantSubscription>(entity =>
+        {
+            entity.ToTable("PlatformTenantSubscriptions");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.Status).IsRequired().HasMaxLength(30);
+            entity.Property(s => s.Notes).HasMaxLength(1000);
+            entity.HasOne(s => s.Tenant)
+                .WithMany()
+                .HasForeignKey(s => s.TenantId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(s => s.Plan)
+                .WithMany()
+                .HasForeignKey(s => s.PlanId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasQueryFilter(s => !s.IsDeleted);
+        });
+
+        modelBuilder.Entity<PaymentMethodConfig>(entity =>
+        {
+            entity.ToTable("PlatformPaymentMethods");
+            entity.HasKey(m => m.Id);
+            entity.Property(m => m.Code).IsRequired().HasMaxLength(50);
+            entity.HasIndex(m => m.Code).IsUnique();
+            entity.Property(m => m.NameAr).IsRequired().HasMaxLength(120);
+            entity.Property(m => m.FlowType).IsRequired().HasMaxLength(20);
+            entity.Property(m => m.InstructionsAr).HasMaxLength(2000);
+            entity.Property(m => m.GatewayProvider).HasMaxLength(80);
+            entity.Property(m => m.AccountInfo).HasMaxLength(300);
+            entity.HasQueryFilter(m => !m.IsDeleted);
+        });
+
+        modelBuilder.Entity<SubscriptionPayment>(entity =>
+        {
+            entity.ToTable("PlatformSubscriptionPayments");
+            entity.HasKey(p => p.Id);
+            entity.Property(p => p.Amount).HasPrecision(18, 2);
+            entity.Property(p => p.Currency).IsRequired().HasMaxLength(10);
+            entity.Property(p => p.FlowType).IsRequired().HasMaxLength(20);
+            entity.Property(p => p.Status).IsRequired().HasMaxLength(20);
+            entity.Property(p => p.ReferenceNumber).HasMaxLength(120);
+            entity.Property(p => p.ProofFileName).HasMaxLength(260);
+            entity.Property(p => p.ProofStoragePath).HasMaxLength(500);
+            entity.Property(p => p.CustomerNotes).HasMaxLength(1000);
+            entity.Property(p => p.AdminNotes).HasMaxLength(1000);
+            entity.HasOne(p => p.Tenant)
+                .WithMany()
+                .HasForeignKey(p => p.TenantId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(p => p.Plan)
+                .WithMany()
+                .HasForeignKey(p => p.PlanId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(p => p.Subscription)
+                .WithMany()
+                .HasForeignKey(p => p.SubscriptionId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(p => p.PaymentMethod)
+                .WithMany()
+                .HasForeignKey(p => p.PaymentMethodId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasQueryFilter(p => !p.IsDeleted);
+        });
+
+        modelBuilder.Entity<PlatformGeneralSetting>(entity =>
+        {
+            entity.ToTable("PlatformGeneralSettings");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.Key).IsRequired().HasMaxLength(40);
+            entity.HasIndex(s => s.Key).IsUnique();
+            entity.Property(s => s.PlatformName).IsRequired().HasMaxLength(80);
+            entity.Property(s => s.HeroHeadlineAr).HasMaxLength(300);
+            entity.Property(s => s.HeroSubtitleAr).HasMaxLength(1000);
+            entity.Property(s => s.TermsAr).HasMaxLength(4000);
+            entity.Property(s => s.PrivacyPolicyAr).HasMaxLength(4000);
+            entity.Property(s => s.SupportPhone).HasMaxLength(40);
+            entity.Property(s => s.SupportEmail).HasMaxLength(180);
+            entity.HasQueryFilter(s => !s.IsDeleted);
+        });
+
+        modelBuilder.Entity<BusinessTypeConfig>(entity =>
+        {
+            entity.ToTable("PlatformBusinessTypes");
+            entity.HasKey(b => b.Id);
+            entity.Property(b => b.Key).IsRequired().HasMaxLength(60);
+            entity.HasIndex(b => b.Key).IsUnique();
+            entity.Property(b => b.NameAr).IsRequired().HasMaxLength(120);
+            entity.Property(b => b.NameEn).HasMaxLength(120);
+            entity.Property(b => b.DescriptionAr).HasMaxLength(500);
+            entity.Property(b => b.Icon).HasMaxLength(40);
+            entity.Property(b => b.RoutePrefix).HasMaxLength(80);
+            entity.HasQueryFilter(b => !b.IsDeleted);
         });
     }
 

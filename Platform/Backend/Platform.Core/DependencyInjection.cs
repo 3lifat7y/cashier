@@ -43,6 +43,7 @@ public static class DependencyInjection
         services.AddScoped<IPlatformJwtService, PlatformJwtService>();
         services.AddScoped<ICurrentTenantService, CurrentTenantService>();
         services.AddScoped<IPlatformAuthService, PlatformAuthService>();
+        services.AddScoped<IPlatformAdminService, PlatformAdminService>();
         services.AddScoped<PlatformDbInitializer>();
 
         var provider = ResolveProvider(platformOptions, environment, isOfflineMode);

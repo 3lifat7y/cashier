@@ -12,10 +12,28 @@ namespace CashierPlatform.Api.Controllers;
 [Route("api/platform/services")]
 public class PlatformServicesController : ControllerBase
 {
+    private readonly IPlatformAdminService _adminService;
+
+    public PlatformServicesController(IPlatformAdminService adminService)
+    {
+        _adminService = adminService;
+    }
+
     [HttpGet]
     [AllowAnonymous]
     [ProducesResponseType(typeof(IReadOnlyList<ServiceDefinition>), StatusCodes.Status200OK)]
-    public IActionResult GetServices() => Ok(ServiceCatalog.All);
+    public async Task<IActionResult> GetServices(CancellationToken cancellationToken)
+    {
+        var types = await _adminService.GetBusinessTypesAsync(cancellationToken);
+        if (types.Count == 0)
+        {
+            return Ok(ServiceCatalog.All);
+        }
+
+        var result = types.Select(t => new ServiceDefinition(
+            t.Key, t.NameAr, t.NameEn, t.DescriptionAr, t.Icon, t.RoutePrefix, t.IsAvailable, t.Features)).ToList();
+        return Ok(result);
+    }
 }
 
 [ApiController]

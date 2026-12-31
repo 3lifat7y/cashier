@@ -120,9 +120,31 @@ public class PlatformAuthService : IPlatformAuthService
             LastLoginAtUtc = DateTime.UtcNow
         };
 
+        var settings = await _db.PlatformSettings.AsNoTracking().FirstOrDefaultAsync(x => x.Key == "default", cancellationToken);
+        var trialDays = settings?.DefaultTrialDays is > 0 ? settings.DefaultTrialDays : 14;
+        var trialPlan = await _db.SubscriptionPlans
+            .FirstOrDefaultAsync(p => p.IsTrialPlan && p.IsActive, cancellationToken)
+            ?? await _db.SubscriptionPlans.OrderBy(p => p.SortOrder).FirstOrDefaultAsync(cancellationToken);
+
+        tenant.PlanCode = trialPlan?.Code ?? "Trial";
+
         _db.Tenants.Add(tenant);
         _db.Branches.Add(mainBranch);
         _db.PlatformUsers.Add(owner);
+
+        if (trialPlan is not null)
+        {
+            _db.TenantSubscriptions.Add(new TenantSubscription
+            {
+                Tenant = tenant,
+                PlanId = trialPlan.Id,
+                Status = SubscriptionStatuses.Trial,
+                StartsAtUtc = DateTime.UtcNow,
+                ExpiresAtUtc = DateTime.UtcNow.AddDays(trialDays),
+                IsCurrent = true,
+                Notes = "فترة تجريبية تلقائية عند إنشاء الحساب"
+            });
+        }
 
         await _db.SaveChangesAsync(cancellationToken);
 
@@ -179,7 +201,9 @@ public class PlatformAuthService : IPlatformAuthService
             .ToList();
 
         var service = ServiceCatalog.FindByKey(user.Tenant.BusinessType);
-        var routePrefix = service?.RoutePrefix ?? "/cashier";
+        var routePrefix = user.Role == PlatformRoles.SuperAdmin
+            ? "/admin"
+            : service?.RoutePrefix ?? "/cashier";
 
         var extraClaims = await RunProvisionerAsync(user.Tenant.BusinessType, p => p.GetUserClaimsAsync(user.Tenant, user, cancellationToken));
         var (token, expiresAtUtc) = _jwtService.GenerateToken(user, user.Tenant, branch, enabledModules, extraClaims);
