@@ -1,0 +1,55 @@
+/**
+ * High-Performance Animation Policy — Younes POS
+ * Completely eliminates decorative background animations, infinite transform loops,
+ * and CPU/GPU-intensive continuous keyframe rendering for low-spec hardware optimization.
+ */
+
+/* Botanical decorative element: 100% static, zero CPU/GPU overhead */
+.botanical-sway-element {
+  animation: none !important;
+  transform: none !important;
+  will-change: auto !important;
+}
+
+/* Functional PIN Shake Feedback (Immediate brief notification) */
+@keyframes pin-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20%, 60% {
+    transform: translateX(-6px);
+  }
+  40%, 80% {
+    transform: translateX(6px);
+  }
+}
+
+.animate-shake {
+  animation: pin-shake 0.2s ease-in-out both;
+}
+
+/* Zero Decorative Animations — Instant Display Policy */
+.animate-fade-in,
+.animate-scale-up,
+.animate-pulse {
+  animation: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+/* Static, non-looping spinner fallback for lightweight CPU usage */
+.animate-spin {
+  animation: none !important;
+}
+
+/* Global Strict Reduced Motion Policy */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

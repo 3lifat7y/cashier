@@ -1,0 +1,261 @@
+using System.Security.Claims;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.IdentityModel.Tokens;
+using PosSystem.Application.Common.Interfaces;
+using PosSystem.Domain.Constants;
+using PosSystem.Infrastructure.Persistence;
+using PosSystem.Infrastructure.Persistence.Interceptors;
+using PosSystem.Infrastructure.Services;
+
+namespace PosSystem.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructureServices(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        IHostEnvironment environment)
+    {
+        services.AddHttpContextAccessor();
+        services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
+        services.AddSingleton<ITimeZoneService, TimeZoneService>();
+        services.AddScoped<ICurrentUserService, CurrentUserService>();
+
+        services.AddSingleton<IPasswordHasher, PasswordHasher>();
+        services.AddSingleton<IAdminConfiguration, AdminConfiguration>();
+        services.AddScoped<IJwtTokenService, JwtTokenService>();
+        services.AddSingleton<IBarcodeService, BarcodeService>();
+        services.AddScoped<IBarcodeSequenceGenerator, BarcodeSequenceGenerator>();
+        services.AddScoped<IProductExcelExporter, ProductExcelExporter>();
+        services.AddScoped<IProductExcelImporter, ProductExcelImporter>();
+        services.AddScoped<IDatabaseBackupService, DatabaseBackupService>();
+        services.AddScoped<IInventoryService, InventoryService>();
+        services.AddScoped<ISalesInvoiceNumberGenerator, SalesInvoiceNumberGenerator>();
+        services.AddScoped<IReturnInvoiceNumberGenerator, ReturnInvoiceNumberGenerator>();
+
+        // Interceptors
+        services.AddScoped<AuditableEntitySaveChangesInterceptor>();
+
+        // Database Configuration - Explicit and Environment-Aware Provider Selection
+        // Step 1: Resolve provider explicitly BEFORE any provider-specific configuration
+        string dbProvider;
+        if (environment.IsProduction())
+        {
+            // Production MUST always use SQL Server. SQLite is strictly prohibited in Production.
+            dbProvider = "SqlServer";
+        }
+        else
+        {
+            dbProvider = configuration["DatabaseProvider"] ?? "SqlServer";
+        }
+
+        var connectionString = configuration.GetConnectionString("DefaultConnection");
+
+        services.AddDbContext<ApplicationDbContext>((sp, options) =>
+        {
+            if (dbProvider.Equals("InMemory", StringComparison.OrdinalIgnoreCase))
+            {
+                var dbName = configuration["DatabaseName"] ?? "PosSystemInMemoryDb";
+                options.UseInMemoryDatabase(dbName);
+                options.ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.InMemoryEventId.TransactionIgnoredWarning));
+            }
+            else if (dbProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+            {
+                // Safety Assertion: SQLite is strictly forbidden in Production
+                if (environment.IsProduction())
+                {
+                    throw new InvalidOperationException(
+                        "SQLite provider is strictly prohibited in Production environment. Production must use SQL Server.");
+                }
+
+                if (string.IsNullOrWhiteSpace(connectionString) || connectionString.Contains("%LocalAppData%", StringComparison.OrdinalIgnoreCase))
+                {
+                    var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                    var appDataDir = Path.Combine(localAppData, "YounesPos");
+                    var dataDir = Path.Combine(appDataDir, "data");
+                    Directory.CreateDirectory(dataDir);
+                    var dbPath = Path.Combine(dataDir, "pos.db");
+                    connectionString = $"Data Source={dbPath}";
+                }
+
+                options.UseSqlite(connectionString);
+            }
+            else
+            {
+                // Production & Default: SQL Server only
+                // NEVER executes SQLite local directory creation or calls SpecialFolder.LocalApplicationData
+                if (string.IsNullOrWhiteSpace(connectionString))
+                {
+                    throw new InvalidOperationException(
+                        "Database connection string 'DefaultConnection' is missing or empty. " +
+                        "In Production, supply it via the 'ConnectionStrings__DefaultConnection' environment variable.");
+                }
+
+                options.UseSqlServer(connectionString);
+            }
+        });
+
+        services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
+        services.AddScoped<ApplicationDbContextInitializer>();
+
+        // JWT Bearer Authentication Configuration
+        var secretKey = configuration["Jwt:SecretKey"];
+        if (environment.IsProduction())
+        {
+            if (string.IsNullOrWhiteSpace(secretKey) || secretKey.Contains("DefaultDevSecretKey") || secretKey.Length < 32)
+            {
+                throw new InvalidOperationException(
+                    "Insecure or missing JWT SecretKey detected in Production. A strong key (at least 32 characters) must be configured via 'Jwt__SecretKey'.");
+            }
+        }
+        else
+        {
+            secretKey ??= "YounesPerfumesAndCosmeticsPOSDefaultDevSecretKey20261105!";
+        }
+
+        var issuer = configuration["Jwt:Issuer"] ?? "PosSystem.Api";
+        var audience = configuration["Jwt:Audience"] ?? "PosSystem.Client";
+
+        services.AddAuthentication(options =>
+        {
+            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+        })
+        .AddJwtBearer(options =>
+        {
+            options.RequireHttpsMetadata = false;
+            options.SaveToken = true;
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                ValidIssuer = issuer,
+                ValidAudience = audience,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey)),
+                ClockSkew = TimeSpan.Zero
+            };
+            options.Events = new JwtBearerEvents
+            {
+                OnTokenValidated = async context =>
+                {
+                    var dbContext = context.HttpContext.RequestServices.GetRequiredService<IApplicationDbContext>();
+                    var userIdClaim = context.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                        ?? context.Principal?.FindFirst("sub")?.Value;
+
+                    if (int.TryParse(userIdClaim, out var userId))
+                    {
+                        var user = await dbContext.AppUsers
+                            .IgnoreQueryFilters()
+                            .AsNoTracking()
+                            .FirstOrDefaultAsync(u => u.Id == userId);
+
+                        if (user == null || user.IsDeleted || !user.IsActive)
+                        {
+                            context.Fail("تم تعطيل أو حذف هذا الحساب. يرجى التواصل مع إدارة النظام.");
+                        }
+                    }
+                }
+            };
+        });
+
+        services.AddAuthorization(options =>
+        {
+            // Standard section-based authorization
+            foreach (var section in Sections.All)
+            {
+                options.AddPolicy($"Section.{section}", policy =>
+                    policy.RequireAssertion(context =>
+                        context.User.IsInRole(Roles.Admin) ||
+                        context.User.HasClaim(c => c.Type == "section" && (c.Value == section ||
+                            (section == Sections.Purchases && c.Value == Sections.Suppliers) ||
+                            (section == Sections.Suppliers && c.Value == Sections.Purchases)))));
+            }
+
+            // Cross-section lookup and query policies for authorized workflows
+            options.AddPolicy("Lookup.Categories", policy =>
+                policy.RequireAssertion(context =>
+                    context.User.IsInRole(Roles.Admin) ||
+                    context.User.HasClaim(c => c.Type == "section" && (
+                        c.Value == Sections.Categories ||
+                        c.Value == Sections.Products ||
+                        c.Value == Sections.Inventory ||
+                        c.Value == Sections.Purchases ||
+                        c.Value == Sections.Suppliers ||
+                        c.Value == Sections.Sales))));
+
+            options.AddPolicy("Lookup.Suppliers", policy =>
+                policy.RequireAssertion(context =>
+                    context.User.IsInRole(Roles.Admin) ||
+                    context.User.HasClaim(c => c.Type == "section" && (
+                        c.Value == Sections.Suppliers ||
+                        c.Value == Sections.Purchases ||
+                        c.Value == Sections.Products ||
+                        c.Value == Sections.Inventory ||
+                        c.Value == Sections.Sales))));
+
+            options.AddPolicy("Query.Products", policy =>
+                policy.RequireAssertion(context =>
+                    context.User.IsInRole(Roles.Admin) ||
+                    context.User.HasClaim(c => c.Type == "section" && (
+                        c.Value == Sections.Products ||
+                        c.Value == Sections.Purchases ||
+                        c.Value == Sections.Suppliers))));
+
+            options.AddPolicy("Manage.Categories", policy =>
+                policy.RequireAssertion(context =>
+                    context.User.IsInRole(Roles.Admin) ||
+                    context.User.HasClaim(c => c.Type == "section" && (
+                        c.Value == Sections.Categories ||
+                        c.Value == Sections.Products))));
+
+            options.AddPolicy("Manage.Suppliers", policy =>
+                policy.RequireAssertion(context =>
+                    context.User.IsInRole(Roles.Admin) ||
+                    context.User.HasClaim(c => c.Type == "section" && (
+                        c.Value == Sections.Suppliers ||
+                        c.Value == Sections.Purchases ||
+                        c.Value == Sections.Products))));
+
+            options.AddPolicy("Query.ProductStock", policy =>
+                policy.RequireAssertion(context =>
+                    context.User.IsInRole(Roles.Admin) ||
+                    context.User.HasClaim(c => c.Type == "section" && (
+                        c.Value == Sections.Inventory ||
+                        c.Value == Sections.Sales ||
+                        c.Value == Sections.Products ||
+                        c.Value == Sections.Purchases))));
+
+            options.AddPolicy("Lookup.Barcodes", policy =>
+                policy.RequireAssertion(context =>
+                    context.User.IsInRole(Roles.Admin) ||
+                    context.User.HasClaim(c => c.Type == "section" && (
+                        c.Value == Sections.Products ||
+                        c.Value == Sections.Sales ||
+                        c.Value == Sections.Purchases ||
+                        c.Value == Sections.Inventory))));
+
+            options.AddPolicy("Lookup.Customers", policy =>
+                policy.RequireAssertion(context =>
+                    context.User.IsInRole(Roles.Admin) ||
+                    context.User.HasClaim(c => c.Type == "section" && (
+                        c.Value == Sections.Customers ||
+                        c.Value == Sections.Sales))));
+
+            options.AddPolicy("Create.Customer", policy =>
+                policy.RequireAssertion(context =>
+                    context.User.IsInRole(Roles.Admin) ||
+                    context.User.HasClaim(c => c.Type == "section" && (
+                        c.Value == Sections.Customers ||
+                        c.Value == Sections.Sales))));
+        });
+
+        return services;
+    }
+}
