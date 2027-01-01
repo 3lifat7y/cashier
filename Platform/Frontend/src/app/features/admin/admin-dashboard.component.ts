@@ -575,6 +575,14 @@ type AdminTab = 'dashboard' | 'requests' | 'users' | 'plans' | 'payments' | 'set
                   <textarea rows="2" [(ngModel)]="st.heroSubtitleAr" class="w-full px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)]"></textarea>
                 </label>
                 <label class="space-y-1 col-span-2">
+                  <span class="text-[var(--text-secondary)]">عنوان قسم «من نحن»</span>
+                  <input type="text" [(ngModel)]="st.aboutTitleAr" class="w-full px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)]" />
+                </label>
+                <label class="space-y-1 col-span-2">
+                  <span class="text-[var(--text-secondary)]">نص قسم «من نحن وماذا نقدم»</span>
+                  <textarea rows="3" [(ngModel)]="st.aboutBodyAr" class="w-full px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)]"></textarea>
+                </label>
+                <label class="space-y-1 col-span-2">
                   <span class="text-[var(--text-secondary)]">الشروط والأحكام</span>
                   <textarea rows="3" [(ngModel)]="st.termsAr" class="w-full px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)]"></textarea>
                 </label>
@@ -583,13 +591,38 @@ type AdminTab = 'dashboard' | 'requests' | 'users' | 'plans' | 'payments' | 'set
                   <textarea rows="2" [(ngModel)]="st.privacyPolicyAr" class="w-full px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)]"></textarea>
                 </label>
                 <label class="space-y-1">
-                  <span class="text-[var(--text-secondary)]">هاتف الدعم</span>
+                  <span class="text-[var(--text-secondary)]">هاتف التواصل</span>
                   <input type="text" [(ngModel)]="st.supportPhone" class="w-full px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)]" />
+                </label>
+                <label class="space-y-1">
+                  <span class="text-[var(--text-secondary)]">رقم واتساب</span>
+                  <input type="text" [(ngModel)]="st.whatsappNumber" placeholder="201000000000" class="w-full px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)]" />
                 </label>
                 <label class="space-y-1">
                   <span class="text-[var(--text-secondary)]">بريد الدعم</span>
                   <input type="email" [(ngModel)]="st.supportEmail" class="w-full px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)]" />
                 </label>
+                <label class="space-y-1">
+                  <span class="text-[var(--text-secondary)]">العنوان في الفوتر</span>
+                  <input type="text" [(ngModel)]="st.addressAr" class="w-full px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)]" />
+                </label>
+                <label class="space-y-1 col-span-2">
+                  <span class="text-[var(--text-secondary)]">نص حقوق الملكية (الفوتر)</span>
+                  <input type="text" [(ngModel)]="st.copyrightTextAr" class="w-full px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)]" />
+                </label>
+                <div class="col-span-2 space-y-2 pt-2 border-t border-[var(--border-color)]">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-[var(--text-primary)]">روابط الفوتر والصفحات</span>
+                    <button type="button" (click)="addFooterLink()" class="px-2.5 py-1 rounded-lg bg-[var(--surface-mist)] font-bold">+ إضافة رابط</button>
+                  </div>
+                  @for (lnk of (st.footerLinks || []); track $index) {
+                    <div class="grid grid-cols-12 gap-2 items-center">
+                      <input type="text" [(ngModel)]="lnk.label" placeholder="العنوان" class="col-span-5 px-2.5 py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--surface-muted)]" />
+                      <input type="text" [(ngModel)]="lnk.url" placeholder="/login أو #about" class="col-span-5 px-2.5 py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--surface-muted)] font-mono" />
+                      <button type="button" (click)="removeFooterLink($index)" class="col-span-2 py-1.5 rounded-lg bg-[#FEE2E2] text-[#7F1D1D] font-bold">حذف</button>
+                    </div>
+                  }
+                </div>
               </div>
               <button type="button" (click)="saveSettings()" class="w-full py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] font-bold text-xs">
                 حفظ الإعدادات العامة
@@ -1117,6 +1150,20 @@ export class AdminDashboardComponent implements OnInit {
       next: (updated) => { this.settings.set(updated); this.notice.set('تم حفظ الإعدادات العامة بنجاح.'); },
       error: (e) => this.showErr(e),
     });
+  }
+
+  addFooterLink(): void {
+    const s = this.settings();
+    if (!s) return;
+    const links = [...(s.footerLinks ?? []), { label: '', url: '' }];
+    this.settings.set({ ...s, footerLinks: links });
+  }
+
+  removeFooterLink(index: number): void {
+    const s = this.settings();
+    if (!s) return;
+    const links = (s.footerLinks ?? []).filter((_, i) => i !== index);
+    this.settings.set({ ...s, footerLinks: links });
   }
 
   saveBusinessType(bt: BusinessTypeConfig): void {

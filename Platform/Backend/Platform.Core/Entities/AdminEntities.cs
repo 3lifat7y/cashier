@@ -101,13 +101,19 @@ public class SubscriptionPayment : BasePlatformEntity
 public class PlatformGeneralSetting : BasePlatformEntity
 {
     public string Key { get; set; } = "default";
-    public string PlatformName { get; set; } = "cashier";
-    public string HeroHeadlineAr { get; set; } = "منصة cashier لكل نشاط تجاري في مكان واحد";
-    public string HeroSubtitleAr { get; set; } = "سجّل حسابك، اختار مجال شغلك، اكتب اسم الكاشير الخاص بيك، وابدأ البيع وإدارة المخزون والعملاء والفواتير فوراً.";
-    public string TermsAr { get; set; } = "تخضع الاشتراكات لشروط استخدام منصة cashier وتُجدد يدوياً أو تلقائياً حسب طريقة الدفع المختارة.";
-    public string PrivacyPolicyAr { get; set; } = "تُحفظ بيانات كل متجر معزولة بالكامل ولا يتم مشاركتها مع أي طرف ثالث.";
+    public string PlatformName { get; set; } = "كاشير";
+    public string HeroHeadlineAr { get; set; } = "كل تفاصيل محلك في مكان واحد مع كاشير";
+    public string HeroSubtitleAr { get; set; } = "نظام سهل وسريع يساعدك تدير مبيعاتك ومخزونك وفواتيرك وعملاءك من أول دقيقة بكل بساطة ووضوح.";
+    public string AboutTitleAr { get; set; } = "من نحن؟ ولماذا يختارنا أصحاب المحلات؟";
+    public string AboutBodyAr { get; set; } = "منصة كاشير صُممت خصيصاً لتسهيل إدارة المحلات والأنشطة التجارية في يومها العادي. نساعدك تتابع البيع والأسعار والكميات والعملاء والموردين من شاشة واحدة واضحة وسريعة بدون أي تعقيد.";
+    public string TermsAr { get; set; } = "تخضع الاشتراكات لشروط استخدام منصة كاشير وتُجدد حسب الباقة وطريقة الدفع المختارة.";
+    public string PrivacyPolicyAr { get; set; } = "بيانات متجرك محفوظة بسرية تامة ولا يتم مشاركتها مع أي طرف ثالث.";
     public string? SupportPhone { get; set; }
+    public string? WhatsappNumber { get; set; }
     public string? SupportEmail { get; set; }
+    public string? AddressAr { get; set; }
+    public string FooterLinksJson { get; set; } = "[]";
+    public string CopyrightTextAr { get; set; } = "جميع الحقوق محفوظة لمنصة كاشير © 2027";
     public int DefaultTrialDays { get; set; } = 14;
     public int DefaultGracePeriodDays { get; set; } = 3;
 }

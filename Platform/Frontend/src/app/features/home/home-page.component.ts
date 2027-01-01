@@ -1,10 +1,10 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
+import { CommonModule, DecimalPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { ServiceDefinition } from '../../core/models/platform.models';
 import { PlatformApiService } from '../../core/services/platform-api.service';
 import { PlatformSessionService } from '../../core/services/platform-session.service';
-import { AdminApiService, SubscriptionPlan } from '../../core/services/admin-api.service';
+import { AdminApiService, FooterLink, GeneralSettings, SubscriptionPlan } from '../../core/services/admin-api.service';
 
 const FALLBACK_SERVICES: ServiceDefinition[] = [
   {
@@ -21,7 +21,7 @@ const FALLBACK_SERVICES: ServiceDefinition[] = [
     key: 'Perfumes',
     nameAr: 'العطور ومستحضرات التجميل',
     nameEn: 'Perfumes & Cosmetics',
-    descriptionAr: 'إدارة تركيبات العطور وأحجام الملي والبراندات فوق نظام الكاشير العام.',
+    descriptionAr: 'إدارة الأصناف والأحجام والعلامات التجارية بسهولة ووضوح.',
     icon: 'sparkles',
     routePrefix: '/perfumes',
     isAvailable: false,
@@ -31,7 +31,7 @@ const FALLBACK_SERVICES: ServiceDefinition[] = [
     key: 'Apparel',
     nameAr: 'محلات الملابس والأحذية',
     nameEn: 'Apparel & Footwear',
-    descriptionAr: 'متغيرات المقاس واللون والموديل مع باركود لكل قطعة واستبدال سهل.',
+    descriptionAr: 'إدارة المقاسات والألوان والموديلات واستبدال القطع بكل سرعة.',
     icon: 'shirt',
     routePrefix: '/apparel',
     isAvailable: false,
@@ -41,7 +41,7 @@ const FALLBACK_SERVICES: ServiceDefinition[] = [
     key: 'Restaurant',
     nameAr: 'المطاعم والكافيهات',
     nameEn: 'Restaurants & Cafes',
-    descriptionAr: 'طاولات وصالة، تيك أواي ودليفري، شاشة مطبخ (KDS)، وإضافات الوجبات.',
+    descriptionAr: 'إدارة الصالة والطلبات الخارجية والتوصيل ومتابعة التحضير.',
     icon: 'utensils',
     routePrefix: '/restaurant',
     isAvailable: false,
@@ -51,7 +51,7 @@ const FALLBACK_SERVICES: ServiceDefinition[] = [
     key: 'Pharmacy',
     nameAr: 'الصيدليات',
     nameEn: 'Pharmacies',
-    descriptionAr: 'تتبع التشغيلات وتواريخ الصلاحية والمادة الفعالة والبدائل ووحدات البيع.',
+    descriptionAr: 'متابعة الكميات وتواريخ الصلاحية والبدائل بكل دقة.',
     icon: 'pill',
     routePrefix: '/pharmacy',
     isAvailable: false,
@@ -59,59 +59,102 @@ const FALLBACK_SERVICES: ServiceDefinition[] = [
   },
 ];
 
+const FALLBACK_FOOTER_LINKS: FooterLink[] = [
+  { label: 'اختر مجالك', url: '#services' },
+  { label: 'من نحن', url: '#about' },
+  { label: 'الباقات والأسعار', url: '#plans' },
+  { label: 'تسجيل الدخول', url: '/login' },
+  { label: 'إنشاء حساب', url: '/register' },
+];
+
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, DecimalPipe],
   template: `
-    <div class="min-h-screen bg-[var(--app-bg)] text-[var(--text-primary)]">
-      <!-- Navbar -->
-      <header class="sticky top-0 z-20 border-b border-[var(--border-color)] bg-[var(--surface-card)]/95 backdrop-blur">
-        <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
-          <a routerLink="/" class="flex items-center gap-2.5">
-            <span class="w-9 h-9 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-center font-bold text-lg">
-              C
-            </span>
-            <span class="leading-tight">
-              <span class="block font-bold text-base tracking-tight">cashier</span>
-              <span class="block text-xs text-[var(--text-muted)]">منصة إدارة الأنشطة التجارية</span>
-            </span>
+    <div class="min-h-screen bg-[var(--app-bg)] text-[var(--text-primary)] scroll-smooth" dir="rtl">
+      <!-- ================= TRANSPARENT FLOATING NAVBAR ================= -->
+      <header
+        class="fixed top-0 inset-x-0 z-40 transition-colors duration-200"
+        [ngClass]="
+          isScrolled()
+            ? 'bg-[var(--surface-card)]/95 backdrop-blur border-b border-[var(--border-color)] shadow-sm'
+            : 'bg-transparent border-b border-transparent'
+        "
+      >
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4">
+          <!-- Brand Wordmark Only (Arabic "كاشير", No Logo Box) -->
+          <a
+            routerLink="/"
+            class="text-2xl sm:text-3xl font-black tracking-tight select-none"
+            [ngClass]="isScrolled() ? 'text-[var(--text-primary)]' : (session.theme() === 'dark' ? 'text-[#FBFBF8]' : 'text-[#000000]')"
+          >
+            {{ siteSettings().platformName || 'كاشير' }}
           </a>
 
-          <div class="flex items-center gap-2">
+          <!-- Actions: Sun/Moon Icon + Sleek Login & Register Buttons -->
+          <div class="flex items-center gap-2.5 sm:gap-3">
+            <!-- Theme Toggle (Sun / Moon Icon Only) -->
             <button
               type="button"
               (click)="session.toggleTheme()"
-              class="px-3 py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--surface-muted)] text-xs text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] transition"
+              class="w-10 h-10 rounded-full flex items-center justify-center border transition hover:scale-105 cursor-pointer"
+              [ngClass]="
+                isScrolled()
+                  ? 'border-[var(--border-color)] bg-[var(--surface-muted)] text-[var(--text-primary)]'
+                  : (session.theme() === 'dark'
+                      ? 'border-white/30 bg-black/25 text-[#E1E5AC] hover:bg-black/45'
+                      : 'border-black/20 bg-white/60 text-[#000000] hover:bg-white/85')
+              "
+              [attr.aria-label]="session.theme() === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'"
+              [attr.title]="session.theme() === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'"
             >
-              {{ session.theme() === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي' }}
+              @if (session.theme() === 'dark') {
+                <!-- Sun icon -->
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="4" />
+                  <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+                </svg>
+              } @else {
+                <!-- Moon icon -->
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+                </svg>
+              }
             </button>
 
             @if (session.isAuthenticated()) {
               @if (session.user()?.role === 'SuperAdmin') {
                 <a
                   routerLink="/admin"
-                  class="px-4 py-2 rounded-xl bg-[var(--accent-pear)] text-[#000000] text-xs font-bold hover:opacity-90"
+                  class="px-4 py-2 rounded-full bg-[var(--accent-pear)] text-[#000000] text-xs sm:text-sm font-bold shadow-sm hover:opacity-90"
                 >
                   لوحة الأدمن
                 </a>
               }
               <a
-                routerLink="/cashier"
-                class="px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-semibold hover:opacity-90 transition"
+                [routerLink]="session.hasActiveSubscription() ? '/dashboard' : '/plans'"
+                class="px-5 py-2.5 rounded-full bg-[var(--accent)] text-[#000000] text-xs sm:text-sm font-bold shadow-sm hover:bg-[var(--accent-hover)]"
               >
-                فتح {{ session.storeName() }}
+                {{ session.hasActiveSubscription() ? ('دخول ' + session.storeName()) : 'إتمام الاشتراك' }}
               </a>
             } @else {
               <a
                 routerLink="/login"
-                class="px-4 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)] text-xs font-medium hover:bg-[var(--surface-hover)] transition"
+                class="px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold border transition"
+                [ngClass]="
+                  isScrolled()
+                    ? 'border-[var(--border-strong)] bg-transparent text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'
+                    : (session.theme() === 'dark'
+                        ? 'border-white/50 bg-black/25 text-[#FBFBF8] hover:bg-black/45'
+                        : 'border-black/25 bg-white/70 text-[#000000] hover:bg-white')
+                "
               >
                 تسجيل الدخول
               </a>
               <a
                 routerLink="/register"
-                class="px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-semibold hover:opacity-90 transition"
+                class="px-4 sm:px-6 py-2 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-xs sm:text-sm font-bold shadow-sm transition"
               >
                 إنشاء حساب
               </a>
@@ -120,95 +163,107 @@ const FALLBACK_SERVICES: ServiceDefinition[] = [
         </div>
       </header>
 
-      <!-- Hero -->
-      <main class="max-w-6xl mx-auto px-4 py-10 sm:py-16 space-y-14">
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-3xl border border-[var(--border-color)] bg-[var(--surface-card)] p-6 sm:p-12">
-          <div class="lg:col-span-7 space-y-5">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border-color)] bg-[var(--accent-pear)] text-[var(--accent-pear-text)] text-xs font-semibold">
-              <span class="w-2 h-2 rounded-full bg-[var(--text-primary)]"></span>
-              يعمل أونلاين أو أوفلاين (SQLite) مع مزامنة
+      <!-- ================= 1. HERO SECTION (Clean Warehouse Photo + Light Overlay) ================= -->
+      <section class="relative min-h-[88vh] flex items-center overflow-hidden">
+        <!-- Background Image -->
+        <img
+          src="/images/hero-warehouse.jpg"
+          alt="إدارة المخزون والمبيعات مع منصة كاشير"
+          class="absolute inset-0 w-full h-full object-cover object-center"
+        />
+
+        <!-- Very subtle readability gradient (keeps warehouse photo bright and clearly visible) -->
+        <div
+          class="absolute inset-0"
+          [ngClass]="
+            session.theme() === 'dark'
+              ? 'bg-gradient-to-l from-black/75 via-black/45 to-black/15'
+              : 'bg-gradient-to-l from-[#FBFBF8]/88 via-[#FBFBF8]/62 to-[#FBFBF8]/18'
+          "
+        ></div>
+
+        <!-- Hero Content -->
+        <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 pt-28 pb-16 w-full">
+          <div class="max-w-2xl space-y-6">
+            <span class="inline-block px-4 py-1.5 rounded-full bg-[#E1E5AC] text-[#000000] text-xs sm:text-sm font-bold shadow-sm">
+              شريكك اليومي في إدارة محلك بسهولة
             </span>
 
-            <h1 class="text-3xl sm:text-5xl font-bold leading-tight">
-              منصة <span class="text-[var(--accent)]">cashier</span>
-              <span class="block mt-1">لكل نشاط تجاري في مكان واحد</span>
+            <h1
+              class="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.2] tracking-tight"
+              [ngClass]="session.theme() === 'dark' ? 'text-[#FBFBF8]' : 'text-[#000000]'"
+            >
+              {{ siteSettings().heroHeadlineAr }}
             </h1>
 
-            <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-xl">
-              سجّل حسابك، اختار مجال شغلك، اكتب اسم الكاشير الخاص بيك، وابدأ البيع وإدارة المخزون والعملاء والفواتير فوراً باسم متجرك الكامل.
+            <p
+              class="text-base sm:text-lg leading-relaxed max-w-xl font-medium"
+              [ngClass]="session.theme() === 'dark' ? 'text-[#DBE3E9]' : 'text-[#1E252B]'"
+            >
+              {{ siteSettings().heroSubtitleAr }}
             </p>
 
             <div class="flex flex-wrap items-center gap-3 pt-2">
               <a
                 routerLink="/register"
-                class="px-6 py-3 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-sm font-bold hover:opacity-90 transition"
+                class="px-8 py-3.5 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-sm sm:text-base font-bold shadow-md transition"
               >
                 ابدأ الآن مجاناً
               </a>
               <a
-                routerLink="/login"
-                class="px-6 py-3 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)] text-sm font-medium hover:bg-[var(--surface-hover)] transition"
+                href="#services"
+                class="px-7 py-3.5 rounded-full text-sm sm:text-base font-bold border transition"
+                [ngClass]="
+                  session.theme() === 'dark'
+                    ? 'border-white/45 bg-black/30 text-[#FBFBF8] hover:bg-black/50'
+                    : 'border-black/20 bg-white/80 text-[#000000] hover:bg-white'
+                "
               >
-                لديك حساب؟ سجّل دخول
+                تعرّف على المجالات
               </a>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div class="lg:col-span-5 grid grid-cols-2 gap-3 text-xs">
-            <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-muted)] p-4 space-y-1.5">
-              <div class="text-lg font-bold text-[var(--accent)]">3 خطوات</div>
-              <div class="font-semibold">إعداد فوري</div>
-              <div class="text-[var(--text-muted)]">بياناتك ← المجال ← اسم الكاشير</div>
-            </div>
-            <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-muted)] p-4 space-y-1.5">
-              <div class="text-lg font-bold text-[var(--status-success)]">Sync</div>
-              <div class="font-semibold">مزامنة ذكية</div>
-              <div class="text-[var(--text-muted)]">SQLite محلي + Cloud بدون تضارب</div>
-            </div>
-            <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--accent-pear)] text-[#000000] p-4 space-y-1.5">
-              <div class="text-lg font-bold">Branding</div>
-              <div class="font-semibold">باسم محلك بالكامل</div>
-              <div class="text-black/75">الهيدر، التاب، الفواتير والطباعة</div>
-            </div>
-            <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-muted)] p-4 space-y-1.5">
-              <div class="text-lg font-bold text-[var(--text-primary)]">Modular</div>
-              <div class="font-semibold">منصة قابلة للتوسّع</div>
-              <div class="text-[var(--text-muted)]">كل مجال جديد موديول فوق نفس النواة</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Services Grid -->
-        <section class="space-y-5">
-          <div class="space-y-1">
-            <h2 class="text-2xl font-bold">اختر مجالك وابدأ</h2>
-            <p class="text-sm text-[var(--text-secondary)]">
-              الكاشير العام جاهز للتشغيل الآن، وباقي المجالات تُضاف كموديولات مستقلة على نفس المنصة.
+      <!-- ================= 2. CHOOSE YOUR BUSINESS (#services) ================= -->
+      <section id="services" class="py-20 sm:py-24 bg-[var(--app-bg)]">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
+          <div class="text-center max-w-2xl mx-auto space-y-3">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-[var(--surface-mist)] text-[var(--text-primary)] text-xs font-bold">
+              مجالات العمل
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-bold">اختر مجالك وابدأ فوراً</h2>
+            <p class="text-sm sm:text-base text-[var(--text-secondary)]">
+              نظام كاشير جاهز لخدمة محلك اليوم، ومجالات جديدة تُضاف تباعاً لتناسب كل نوع تجارة.
             </p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             @for (service of services(); track service.key) {
               <div
-                class="rounded-2xl border p-5 bg-[var(--surface-card)] flex flex-col justify-between gap-4"
-                [class.border-[var(--accent)]]="service.isAvailable"
-                [class.border-[var(--border-color)]]="!service.isAvailable"
-                [class.opacity-80]="!service.isAvailable"
+                class="rounded-3xl border p-6 flex flex-col justify-between gap-5"
+                [ngClass]="
+                  service.isAvailable
+                    ? 'bg-[var(--surface-card)] border-2 border-[#6AA6DA] shadow-sm'
+                    : 'bg-[var(--surface-card)] border-[var(--border-color)]'
+                "
               >
-                <div class="space-y-2">
-                  <div class="flex items-start justify-between gap-2">
-                    <h3 class="font-bold text-base">{{ service.nameAr }}</h3>
+                <div class="space-y-3">
+                  <div class="flex items-start justify-between gap-3">
+                    <h3 class="font-bold text-lg text-[var(--text-primary)]">{{ service.nameAr }}</h3>
                     <span
-                      class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-medium border"
-                      [class.border-[var(--status-success)]]="service.isAvailable"
-                      [class.text-[var(--status-success)]]="service.isAvailable"
-                      [class.border-[var(--border-color)]]="!service.isAvailable"
-                      [class.text-[var(--text-muted)]]="!service.isAvailable"
+                      class="shrink-0 px-3 py-1 rounded-full text-xs font-bold"
+                      [ngClass]="
+                        service.isAvailable
+                          ? 'bg-[#E1E5AC] text-[#000000]'
+                          : 'bg-[var(--surface-mist)] text-[var(--text-muted)]'
+                      "
                     >
                       {{ service.isAvailable ? 'متاح الآن' : 'قريباً' }}
                     </span>
                   </div>
-                  <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
                     {{ service.descriptionAr }}
                   </p>
                 </div>
@@ -217,7 +272,7 @@ const FALLBACK_SERVICES: ServiceDefinition[] = [
                   <button
                     type="button"
                     (click)="startWithService(service.key)"
-                    class="w-full py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold hover:opacity-90 transition"
+                    class="w-full py-3 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-sm font-bold cursor-pointer"
                   >
                     اختر وابدأ الآن
                   </button>
@@ -225,75 +280,208 @@ const FALLBACK_SERVICES: ServiceDefinition[] = [
                   <button
                     type="button"
                     disabled
-                    class="w-full py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)] text-[var(--text-muted)] text-xs cursor-not-allowed"
+                    class="w-full py-3 rounded-full border border-[var(--border-color)] bg-[var(--surface-muted)] text-[var(--text-muted)] text-sm font-medium cursor-not-allowed"
                   >
-                    قيد التطوير كموديول مستقل
+                    سيتوفر قريباً
                   </button>
                 }
               </div>
             }
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- Plans & Pricing -->
-        @if (plans().length > 0) {
-          <section class="space-y-5">
-            <div class="space-y-1">
-              <h2 class="text-2xl font-bold">الباقات والأسعار</h2>
-              <p class="text-sm text-[var(--text-secondary)]">
-                ابدأ بتجربة مجانية واختر الباقة المناسبة لعدد فروعك وأجهزتك.
+      <!-- ================= 3. ABOUT US & WHAT WE DO (#about) ================= -->
+      <section id="about" class="py-20 sm:py-24 bg-[var(--surface-mist)]/55 border-y border-[var(--border-color)]">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-5 space-y-5">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-[#E1E5AC] text-[#000000] text-xs font-bold">
+              إحنا مين وبنعمل إيه
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-bold leading-snug text-[var(--text-primary)]">
+              {{ siteSettings().aboutTitleAr || 'من نحن؟ ولماذا يختارنا أصحاب المحلات؟' }}
+            </h2>
+            <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-loose">
+              {{ siteSettings().aboutBodyAr }}
+            </p>
+            <div class="pt-2">
+              <a
+                routerLink="/register"
+                class="inline-block px-7 py-3 rounded-full bg-[#000000] text-[#FBFBF8] text-sm font-bold hover:opacity-90"
+              >
+                جرّب كاشير بنفسك
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="rounded-3xl bg-[var(--surface-card)] border border-[var(--border-color)] p-6 space-y-2">
+              <div class="w-11 h-11 rounded-2xl bg-[#6AA6DA] text-[#000000] flex items-center justify-center font-black text-lg">1</div>
+              <h3 class="font-bold text-base">بيع وفواتير سريعة</h3>
+              <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+                طلّع فاتورة عميلك في ثوانٍ بالباركود أو البحث المباشر واطبعها بشكل مرتب وواضح.
               </p>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-3xl bg-[var(--surface-card)] border border-[var(--border-color)] p-6 space-y-2">
+              <div class="w-11 h-11 rounded-2xl bg-[#E1E5AC] text-[#000000] flex items-center justify-center font-black text-lg">2</div>
+              <h3 class="font-bold text-base">متابعة المخزون لحظة بلحظة</h3>
+              <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+                اعرف الكميات المتوفرة والأصناف اللي قربت تخلص أول بأول علشان شغلك ما يوقفش.
+              </p>
+            </div>
+            <div class="rounded-3xl bg-[var(--surface-card)] border border-[var(--border-color)] p-6 space-y-2">
+              <div class="w-11 h-11 rounded-2xl bg-[#E1E5AC] text-[#000000] flex items-center justify-center font-black text-lg">3</div>
+              <h3 class="font-bold text-base">حسابات العملاء والموردين</h3>
+              <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+                سجّل المبيعات الآجلة والدفعات والمشتريات والمرتجعات بدقة من غير دفاتر ورقية.
+              </p>
+            </div>
+            <div class="rounded-3xl bg-[var(--surface-card)] border border-[var(--border-color)] p-6 space-y-2">
+              <div class="w-11 h-11 rounded-2xl bg-[#6AA6DA] text-[#000000] flex items-center justify-center font-black text-lg">4</div>
+              <h3 class="font-bold text-base">تقارير يومية واضحة</h3>
+              <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+                تابع مبيعات يومك والمدفوع والمستحق في شاشة واحدة بسيطة تساعدك تاخد قرارات صح.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. PLANS & PRICING (#plans) ================= -->
+      @if (plans().length > 0) {
+        <section id="plans" class="py-20 sm:py-24 bg-[var(--app-bg)]">
+          <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+              <span class="inline-block px-3.5 py-1 rounded-full bg-[var(--surface-mist)] text-[var(--text-primary)] text-xs font-bold">
+                الباقات والاشتراكات
+              </span>
+              <h2 class="text-3xl sm:text-4xl font-bold">باقات مرنة تناسب حجم محلك</h2>
+              <p class="text-sm sm:text-base text-[var(--text-secondary)]">
+                ابدأ بالتجربة المجانية، واختار الباقة الأنسب لما شغلك يكبر.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
               @for (plan of plans(); track plan.id) {
                 <div
-                  class="rounded-2xl border bg-[var(--surface-card)] p-6 flex flex-col justify-between gap-4"
-                  [class.border-[var(--accent)]]="plan.allowOfflineSync"
-                  [class.border-[var(--border-color)]]="!plan.allowOfflineSync"
+                  class="rounded-3xl border p-7 flex flex-col justify-between gap-6 bg-[var(--surface-card)]"
+                  [ngClass]="plan.allowOfflineSync ? 'border-2 border-[#6AA6DA] shadow-md' : 'border-[var(--border-color)]'"
                 >
-                  <div class="space-y-3">
+                  <div class="space-y-4">
                     <div class="flex items-center justify-between gap-2">
-                      <h3 class="font-bold text-lg">{{ plan.nameAr }}</h3>
-                      @if (plan.allowOfflineSync) {
-                        <span class="px-2.5 py-0.5 rounded-full bg-[var(--accent-pear)] text-[#000000] text-xs font-bold">
-                          أوفلاين + مزامنة
+                      <h3 class="font-bold text-xl">{{ plan.nameAr }}</h3>
+                      @if (plan.isTrialPlan) {
+                        <span class="px-3 py-1 rounded-full bg-[#E1E5AC] text-[#000000] text-xs font-bold">
+                          مجانية
+                        </span>
+                      } @else if (plan.allowOfflineSync) {
+                        <span class="px-3 py-1 rounded-full bg-[#6AA6DA] text-[#000000] text-xs font-bold">
+                          الأكثر طلباً
                         </span>
                       }
                     </div>
-                    <div class="text-3xl font-black">
-                      {{ plan.price === 0 ? 'مجاناً' : plan.price }}
+
+                    <div>
+                      <span class="text-4xl font-black">
+                        {{ plan.price === 0 ? 'مجاناً' : (plan.price | number:'1.0-2') }}
+                      </span>
                       @if (plan.price > 0) {
-                        <span class="text-sm font-semibold">{{ plan.currency }}</span>
+                        <span class="text-sm font-bold mr-1">{{ plan.currency }}</span>
                       }
-                      <span class="text-xs font-normal text-[var(--text-muted)]"> / {{ plan.durationDays }} يوم</span>
+                      <div class="text-xs text-[var(--text-muted)] mt-1">لمدة {{ plan.durationDays }} يوم</div>
                     </div>
-                    <p class="text-xs text-[var(--text-secondary)]">{{ plan.descriptionAr }}</p>
-                    <div class="grid grid-cols-3 gap-1.5 text-[11px] text-center">
-                      <div class="rounded-lg bg-[var(--surface-muted)] p-1.5">فروع: <strong>{{ plan.maxBranches }}</strong></div>
-                      <div class="rounded-lg bg-[var(--surface-muted)] p-1.5">مستخدمين: <strong>{{ plan.maxUsers }}</strong></div>
-                      <div class="rounded-lg bg-[var(--surface-muted)] p-1.5">أجهزة: <strong>{{ plan.maxDevices }}</strong></div>
+
+                    <p class="text-sm text-[var(--text-secondary)] leading-relaxed">{{ plan.descriptionAr }}</p>
+
+                    <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                      <div class="rounded-xl bg-[var(--surface-muted)] p-2">فروع<div class="font-bold text-sm mt-0.5">{{ plan.maxBranches }}</div></div>
+                      <div class="rounded-xl bg-[var(--surface-muted)] p-2">مستخدمين<div class="font-bold text-sm mt-0.5">{{ plan.maxUsers }}</div></div>
+                      <div class="rounded-xl bg-[var(--surface-muted)] p-2">أجهزة<div class="font-bold text-sm mt-0.5">{{ plan.maxDevices }}</div></div>
                     </div>
-                    <ul class="space-y-1.5 text-xs text-[var(--text-secondary)]">
+
+                    <ul class="space-y-2 text-sm text-[var(--text-secondary)] pt-1">
                       @for (f of plan.features; track f) {
-                        <li>✓ {{ f }}</li>
+                        <li class="flex items-start gap-2">
+                          <span class="text-[#2B6CA3] font-bold">✓</span>
+                          <span>{{ f }}</span>
+                        </li>
                       }
                     </ul>
                   </div>
+
                   <a
                     routerLink="/register"
-                    class="w-full text-center py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold hover:opacity-90"
+                    class="w-full text-center py-3 rounded-full text-sm font-bold transition"
+                    [ngClass]="
+                      plan.isTrialPlan
+                        ? 'bg-[#E1E5AC] text-[#000000] hover:opacity-90'
+                        : 'bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000]'
+                    "
                   >
-                    ابدأ الآن
+                    {{ plan.isTrialPlan ? 'ابدأ تجربتك المجانية' : 'اشترك الآن' }}
                   </a>
                 </div>
               }
             </div>
-          </section>
-        }
-      </main>
+          </div>
+        </section>
+      }
 
-      <footer class="border-t border-[var(--border-color)] py-6 text-center text-xs text-[var(--text-muted)]">
-        منصة cashier — جميع الحقوق محفوظة © 2027
+      <!-- ================= 5. EDITABLE FOOTER ================= -->
+      <footer class="bg-[#000000] text-[#FBFBF8] pt-14 pb-8">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+            <!-- Brand -->
+            <div class="space-y-3">
+              <div class="text-3xl font-black text-[#FBFBF8]">
+                {{ siteSettings().platformName || 'كاشير' }}
+              </div>
+              <p class="text-sm text-[#DBE3E9] leading-relaxed max-w-sm">
+                {{ siteSettings().heroSubtitleAr }}
+              </p>
+            </div>
+
+            <!-- Dynamic Links (Editable from Admin) -->
+            <div class="space-y-3">
+              <h4 class="font-bold text-base text-[#E1E5AC]">روابط سريعة</h4>
+              <ul class="space-y-2 text-sm text-[#DBE3E9]">
+                @for (lnk of footerLinks(); track lnk.label) {
+                  <li>
+                    @if (lnk.url.startsWith('/')) {
+                      <a [routerLink]="lnk.url" class="hover:text-[#6AA6DA] transition">{{ lnk.label }}</a>
+                    } @else {
+                      <a [href]="lnk.url" class="hover:text-[#6AA6DA] transition">{{ lnk.label }}</a>
+                    }
+                  </li>
+                }
+              </ul>
+            </div>
+
+            <!-- Contact Info (Editable from Admin) -->
+            <div class="space-y-3">
+              <h4 class="font-bold text-base text-[#E1E5AC]">تواصل معنا</h4>
+              <ul class="space-y-2.5 text-sm text-[#DBE3E9]">
+                @if (siteSettings().supportPhone) {
+                  <li>هاتف: <a [href]="'tel:' + siteSettings().supportPhone" class="font-mono hover:text-[#6AA6DA]">{{ siteSettings().supportPhone }}</a></li>
+                }
+                @if (siteSettings().whatsappNumber) {
+                  <li>واتساب: <a [href]="'https://wa.me/' + siteSettings().whatsappNumber" target="_blank" rel="noopener" class="font-mono hover:text-[#E1E5AC]">{{ siteSettings().whatsappNumber }}</a></li>
+                }
+                @if (siteSettings().supportEmail) {
+                  <li>بريد: <a [href]="'mailto:' + siteSettings().supportEmail" class="hover:text-[#6AA6DA]">{{ siteSettings().supportEmail }}</a></li>
+                }
+                @if (siteSettings().addressAr) {
+                  <li>العنوان: {{ siteSettings().addressAr }}</li>
+                }
+              </ul>
+            </div>
+          </div>
+
+          <div class="border-t border-white/15 pt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-[#DBE3E9]/80">
+            <span>{{ siteSettings().copyrightTextAr || 'جميع الحقوق محفوظة لمنصة كاشير © 2027' }}</span>
+            <span>صُنع لسهولة إدارة متجرك</span>
+          </div>
+        </div>
       </footer>
     </div>
   `,
@@ -306,21 +494,58 @@ export class HomePageComponent implements OnInit {
 
   readonly services = signal<ServiceDefinition[]>(FALLBACK_SERVICES);
   readonly plans = signal<SubscriptionPlan[]>([]);
+  readonly isScrolled = signal(false);
+
+  readonly siteSettings = signal<GeneralSettings>({
+    platformName: 'كاشير',
+    heroHeadlineAr: 'كل تفاصيل محلك في مكان واحد مع كاشير',
+    heroSubtitleAr: 'نظام سهل وسريع يساعدك تدير مبيعاتك ومخزونك وفواتيرك وعملاءك من أول دقيقة بكل بساطة ووضوح.',
+    aboutTitleAr: 'من نحن؟ ولماذا يختارنا أصحاب المحلات؟',
+    aboutBodyAr: 'منصة كاشير صُممت خصيصاً لتسهيل إدارة المحلات والأنشطة التجارية في يومها العادي. نساعدك تتابع البيع والأسعار والكميات والعملاء والموردين من شاشة واحدة واضحة وسريعة بدون أي تعقيد.',
+    termsAr: '',
+    privacyPolicyAr: '',
+    supportPhone: '01000000000',
+    whatsappNumber: '201000000000',
+    supportEmail: 'support@cashier.app',
+    addressAr: 'القاهرة، جمهورية مصر العربية',
+    footerLinks: FALLBACK_FOOTER_LINKS,
+    copyrightTextAr: 'جميع الحقوق محفوظة لمنصة كاشير © 2027',
+    defaultTrialDays: 14,
+    defaultGracePeriodDays: 3,
+  });
+
+  readonly footerLinks = signal<FooterLink[]>(FALLBACK_FOOTER_LINKS);
+
+  @HostListener('window:scroll')
+  onScroll(): void {
+    this.isScrolled.set(window.scrollY > 40);
+  }
 
   ngOnInit(): void {
-    this.session.applyDocumentTitle(null);
+    this.session.applyDocumentTitle('كاشير');
+    this.onScroll();
+
     this.api.getServices().subscribe({
       next: (list) => {
-        if (list?.length) {
-          this.services.set(list);
-        }
+        if (list?.length) this.services.set(list);
       },
-      error: () => {
-        // Keep fallback list when API is offline
-      },
+      error: () => {},
     });
+
     this.adminApi.getPublicPlans().subscribe({
       next: (list) => this.plans.set(list ?? []),
+      error: () => {},
+    });
+
+    this.adminApi.getPublicSettings().subscribe({
+      next: (st) => {
+        if (st) {
+          this.siteSettings.set(st);
+          if (st.footerLinks?.length) {
+            this.footerLinks.set(st.footerLinks);
+          }
+        }
+      },
       error: () => {},
     });
   }

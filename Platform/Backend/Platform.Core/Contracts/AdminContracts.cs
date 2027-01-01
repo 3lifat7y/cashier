@@ -184,6 +184,10 @@ public sealed record ReviewPaymentRequest(
     bool Approve,
     string? AdminNotes);
 
+public sealed record FooterLinkDto(
+    string Label,
+    string Url);
+
 public sealed record GeneralSettingsDto(
     string PlatformName,
     string HeroHeadlineAr,
@@ -193,7 +197,13 @@ public sealed record GeneralSettingsDto(
     string? SupportPhone,
     string? SupportEmail,
     int DefaultTrialDays,
-    int DefaultGracePeriodDays);
+    int DefaultGracePeriodDays,
+    string AboutTitleAr = "من نحن؟ ولماذا يختارنا أصحاب المحلات؟",
+    string AboutBodyAr = "منصة كاشير صُممت خصيصاً لتسهيل إدارة المحلات والأنشطة التجارية في يومها العادي. نساعدك تتابع البيع والأسعار والكميات والعملاء والموردين من شاشة واحدة واضحة وسريعة بدون أي تعقيد.",
+    string? WhatsappNumber = null,
+    string? AddressAr = null,
+    IReadOnlyList<FooterLinkDto>? FooterLinks = null,
+    string CopyrightTextAr = "جميع الحقوق محفوظة لمنصة كاشير © 2027");
 
 public sealed record BusinessTypeConfigDto(
     Guid Id,

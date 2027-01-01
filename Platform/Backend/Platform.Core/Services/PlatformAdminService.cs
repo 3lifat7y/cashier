@@ -85,6 +85,18 @@ public class PlatformAdminService : IPlatformAdminService
     public async Task<GeneralSettingsDto> GetGeneralSettingsAsync(CancellationToken cancellationToken = default)
     {
         var s = await EnsureSettingsAsync(cancellationToken);
+        List<FooterLinkDto> links;
+        try
+        {
+            links = string.IsNullOrWhiteSpace(s.FooterLinksJson)
+                ? []
+                : JsonSerializer.Deserialize<List<FooterLinkDto>>(s.FooterLinksJson) ?? [];
+        }
+        catch
+        {
+            links = [];
+        }
+
         return new GeneralSettingsDto(
             s.PlatformName,
             s.HeroHeadlineAr,
@@ -94,7 +106,13 @@ public class PlatformAdminService : IPlatformAdminService
             s.SupportPhone,
             s.SupportEmail,
             s.DefaultTrialDays,
-            s.DefaultGracePeriodDays);
+            s.DefaultGracePeriodDays,
+            s.AboutTitleAr,
+            s.AboutBodyAr,
+            s.WhatsappNumber,
+            s.AddressAr,
+            links,
+            s.CopyrightTextAr);
     }
 
     public async Task<IReadOnlyList<BusinessTypeConfigDto>> GetBusinessTypesAsync(CancellationToken cancellationToken = default)
@@ -894,10 +912,16 @@ public class PlatformAdminService : IPlatformAdminService
         s.PlatformName = string.IsNullOrWhiteSpace(dto.PlatformName) ? s.PlatformName : dto.PlatformName.Trim();
         s.HeroHeadlineAr = dto.HeroHeadlineAr?.Trim() ?? s.HeroHeadlineAr;
         s.HeroSubtitleAr = dto.HeroSubtitleAr?.Trim() ?? s.HeroSubtitleAr;
+        s.AboutTitleAr = dto.AboutTitleAr?.Trim() ?? s.AboutTitleAr;
+        s.AboutBodyAr = dto.AboutBodyAr?.Trim() ?? s.AboutBodyAr;
         s.TermsAr = dto.TermsAr?.Trim() ?? s.TermsAr;
         s.PrivacyPolicyAr = dto.PrivacyPolicyAr?.Trim() ?? s.PrivacyPolicyAr;
         s.SupportPhone = dto.SupportPhone?.Trim();
+        s.WhatsappNumber = dto.WhatsappNumber?.Trim();
         s.SupportEmail = dto.SupportEmail?.Trim();
+        s.AddressAr = dto.AddressAr?.Trim();
+        s.FooterLinksJson = JsonSerializer.Serialize(dto.FooterLinks ?? []);
+        s.CopyrightTextAr = string.IsNullOrWhiteSpace(dto.CopyrightTextAr) ? s.CopyrightTextAr : dto.CopyrightTextAr.Trim();
         s.DefaultTrialDays = Math.Clamp(dto.DefaultTrialDays, 1, 365);
         s.DefaultGracePeriodDays = Math.Clamp(dto.DefaultGracePeriodDays, 0, 90);
 

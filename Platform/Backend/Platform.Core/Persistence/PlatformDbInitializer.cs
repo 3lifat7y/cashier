@@ -58,11 +58,22 @@ public class PlatformDbInitializer
             _db.PlatformSettings.Add(new PlatformGeneralSetting
             {
                 Key = "default",
-                PlatformName = _configuration["Platform:Name"] ?? "cashier",
+                PlatformName = "كاشير",
                 DefaultTrialDays = 14,
                 DefaultGracePeriodDays = 3,
                 SupportPhone = "01000000000",
-                SupportEmail = "support@cashier.app"
+                WhatsappNumber = "201000000000",
+                SupportEmail = "support@cashier.app",
+                AddressAr = "القاهرة، جمهورية مصر العربية",
+                FooterLinksJson = JsonSerializer.Serialize(new[]
+                {
+                    new { Label = "اختر مجالك", Url = "#services" },
+                    new { Label = "من نحن", Url = "#about" },
+                    new { Label = "الباقات والأسعار", Url = "#plans" },
+                    new { Label = "تسجيل الدخول", Url = "/login" },
+                    new { Label = "إنشاء حساب", Url = "/register" }
+                }),
+                CopyrightTextAr = "جميع الحقوق محفوظة لمنصة كاشير © 2027"
             });
         }
 

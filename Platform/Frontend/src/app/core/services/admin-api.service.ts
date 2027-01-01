@@ -138,14 +138,25 @@ export interface AdminUserCard {
   payments: SubscriptionPayment[];
 }
 
+export interface FooterLink {
+  label: string;
+  url: string;
+}
+
 export interface GeneralSettings {
   platformName: string;
   heroHeadlineAr: string;
   heroSubtitleAr: string;
+  aboutTitleAr?: string;
+  aboutBodyAr?: string;
   termsAr: string;
   privacyPolicyAr: string;
   supportPhone?: string | null;
+  whatsappNumber?: string | null;
   supportEmail?: string | null;
+  addressAr?: string | null;
+  footerLinks?: FooterLink[];
+  copyrightTextAr?: string;
   defaultTrialDays: number;
   defaultGracePeriodDays: number;
 }
