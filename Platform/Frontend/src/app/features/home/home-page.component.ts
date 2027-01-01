@@ -146,6 +146,13 @@ const VERTICAL_FEATURE_DETAILS: VerticalFeatureDetail[] = [
   },
 ];
 
+const ABOUT_HIGHLIGHTS = [
+  { num: '1', title: 'بيع وفواتير سريعة', desc: 'طلّع فاتورة عميلك في ثوانٍ بالباركود أو البحث المباشر واطبعها بشكل مرتب وواضح.', accent: 'cornflower' as const },
+  { num: '2', title: 'متابعة المخزون لحظة بلحظة', desc: 'اعرف الكميات المتوفرة والأصناف اللي قربت تخلص أول بأول علشان شغلك ما يوقفش.', accent: 'pear' as const },
+  { num: '3', title: 'حسابات العملاء والموردين', desc: 'سجّل المبيعات الآجلة والدفعات والمشتريات والمرتجعات بدقة من غير دفاتر ورقية.', accent: 'pear' as const },
+  { num: '4', title: 'تقارير يومية واضحة', desc: 'تابع مبيعات يومك والمدفوع والمستحق في شاشة واحدة بسيطة تساعدك تاخد قرارات صح.', accent: 'cornflower' as const },
+];
+
 const HOW_IT_WORKS_STEPS = [
   {
     num: '1',
@@ -227,8 +234,8 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
             {{ siteSettings().platformName || 'كاشير' }}
           </a>
 
-          <!-- Center Nav Links (Desktop) -->
-          <div class="hidden lg:flex items-center gap-6 text-sm">
+          <!-- Center Nav Links (Visible on Tablet & Desktop) -->
+          <div class="hidden md:flex items-center gap-4 lg:gap-6 text-xs lg:text-sm">
             <a
               href="#hero"
               (click)="scrollToSection($event, 'hero')"
@@ -309,34 +316,198 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
               @if (session.user()?.role === 'SuperAdmin') {
                 <a
                   routerLink="/admin"
-                  class="px-4 py-2 rounded-full bg-[#E1E5AC] text-[#000000] text-xs sm:text-sm font-bold hover:opacity-90 whitespace-nowrap"
+                  class="hidden lg:inline-flex px-4 py-2 rounded-full bg-[#E1E5AC] text-[#000000] text-xs sm:text-sm font-bold hover:opacity-90 whitespace-nowrap"
                 >
                   لوحة الأدمن
                 </a>
               }
               <a
                 [routerLink]="session.hasActiveSubscription() ? '/dashboard' : '/plans'"
-                class="px-5 py-2.5 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-xs sm:text-sm font-bold shadow-sm whitespace-nowrap"
+                class="hidden lg:inline-flex px-5 py-2.5 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-xs sm:text-sm font-bold shadow-sm whitespace-nowrap"
               >
                 {{ session.hasActiveSubscription() ? ('دخول ' + session.storeName()) : 'إتمام الاشتراك' }}
               </a>
             } @else {
               <a
                 routerLink="/login"
-                class="px-4 sm:px-5 py-2 rounded-full bg-white border border-[#DBE3E9] text-[#000000] text-xs sm:text-sm font-bold hover:bg-[#EFF3F6] transition whitespace-nowrap"
+                class="hidden lg:inline-flex px-4 sm:px-5 py-2 rounded-full bg-white border border-[#DBE3E9] text-[#000000] text-xs sm:text-sm font-bold hover:bg-[#EFF3F6] transition whitespace-nowrap"
               >
                 تسجيل الدخول
               </a>
               <a
                 routerLink="/register"
-                class="px-4 sm:px-6 py-2.5 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-xs sm:text-sm font-bold shadow-sm transition whitespace-nowrap"
+                class="hidden lg:inline-flex px-4 sm:px-6 py-2.5 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-xs sm:text-sm font-bold shadow-sm transition whitespace-nowrap"
               >
                 إنشاء حساب
               </a>
             }
+
+            <!-- Sidebar Drawer Toggle Button -->
+            <button
+              type="button"
+              (click)="drawerOpen.set(true)"
+              class="w-10 h-10 rounded-full flex items-center justify-center bg-[#EFF3F6] border border-[#DBE3E9] text-[#000000] hover:bg-[#DBE3E9] transition cursor-pointer"
+              aria-label="فتح القائمة"
+              title="القائمة"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </button>
           </div>
         </nav>
       </header>
+
+      <!-- ================= SLIDE-OVER SIDEBAR DRAWER ================= -->
+      @if (drawerOpen()) {
+        <div
+          class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] transition-opacity"
+          (click)="drawerOpen.set(false)"
+        ></div>
+      }
+      <aside
+        class="fixed top-0 right-0 bottom-0 z-50 w-80 max-w-[85vw] bg-[var(--surface-card)] border-l border-[var(--border-color)] shadow-2xl flex flex-col justify-between p-6 transition-transform duration-300 ease-out overflow-y-auto"
+        [ngClass]="drawerOpen() ? 'translate-x-0 pointer-events-auto' : 'translate-x-full pointer-events-none'"
+        aria-label="القائمة الجانبية"
+      >
+        <div class="space-y-6">
+          <!-- Drawer Header -->
+          <div class="flex items-center justify-between pb-4 border-b border-[var(--border-color)]">
+            <a
+              href="#hero"
+              (click)="scrollFromDrawer($event, 'hero')"
+              class="text-2xl font-extrabold text-[var(--text-primary)]"
+            >
+              {{ siteSettings().platformName || 'كاشير' }}
+            </a>
+            <button
+              type="button"
+              (click)="drawerOpen.set(false)"
+              class="w-9 h-9 rounded-full flex items-center justify-center bg-[var(--surface-muted)] border border-[var(--border-color)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)] cursor-pointer text-lg font-bold"
+              aria-label="إغلاق القائمة"
+            >
+              ×
+            </button>
+          </div>
+
+          <!-- Auth Buttons (Prominent in Sidebar) -->
+          <div class="space-y-2.5">
+            @if (session.isAuthenticated()) {
+              @if (session.user()?.role === 'SuperAdmin') {
+                <a
+                  routerLink="/admin"
+                  (click)="drawerOpen.set(false)"
+                  class="w-full block text-center py-3 rounded-full bg-[#E1E5AC] text-[#000000] text-sm font-bold shadow-sm hover:opacity-90"
+                >
+                  لوحة الأدمن
+                </a>
+              }
+              <a
+                [routerLink]="session.hasActiveSubscription() ? '/dashboard' : '/plans'"
+                (click)="drawerOpen.set(false)"
+                class="w-full block text-center py-3 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-sm font-bold shadow-sm"
+              >
+                {{ session.hasActiveSubscription() ? ('دخول ' + session.storeName()) : 'إتمام الاشتراك' }}
+              </a>
+            } @else {
+              <a
+                routerLink="/register"
+                (click)="drawerOpen.set(false)"
+                class="w-full block text-center py-3 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-sm font-bold shadow-sm transition"
+              >
+                إنشاء حساب جديد
+              </a>
+              <a
+                routerLink="/login"
+                (click)="drawerOpen.set(false)"
+                class="w-full block text-center py-3 rounded-full border border-[var(--border-strong)] bg-[var(--surface-muted)] text-[var(--text-primary)] text-sm font-bold hover:bg-[var(--surface-hover)] transition"
+              >
+                تسجيل الدخول
+              </a>
+            }
+          </div>
+
+          <!-- Section Links -->
+          <nav class="space-y-1.5 pt-2 border-t border-[var(--border-color)]">
+            <a
+              href="#hero"
+              (click)="scrollFromDrawer($event, 'hero')"
+              class="flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-bold transition"
+              [ngClass]="activeSection() === 'hero' ? 'bg-[#6AA6DA] text-[#000000]' : 'text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'"
+            >
+              <span>الرئيسية</span>
+            </a>
+            <a
+              href="#about"
+              (click)="scrollFromDrawer($event, 'about')"
+              class="flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-bold transition"
+              [ngClass]="activeSection() === 'about' ? 'bg-[#6AA6DA] text-[#000000]' : 'text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'"
+            >
+              <span>من نحن</span>
+            </a>
+            <a
+              href="#services"
+              (click)="scrollFromDrawer($event, 'services')"
+              class="flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-bold transition"
+              [ngClass]="activeSection() === 'services' ? 'bg-[#6AA6DA] text-[#000000]' : 'text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'"
+            >
+              <span>اختر مجالك</span>
+            </a>
+            <a
+              href="#features"
+              (click)="scrollFromDrawer($event, 'features')"
+              class="flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-bold transition"
+              [ngClass]="activeSection() === 'features' ? 'bg-[#6AA6DA] text-[#000000]' : 'text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'"
+            >
+              <span>مميزات كل مجال</span>
+            </a>
+            <a
+              href="#how-it-works"
+              (click)="scrollFromDrawer($event, 'how-it-works')"
+              class="flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-bold transition"
+              [ngClass]="activeSection() === 'how-it-works' ? 'bg-[#6AA6DA] text-[#000000]' : 'text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'"
+            >
+              <span>إزاي تبدأ</span>
+            </a>
+            <a
+              href="#faq"
+              (click)="scrollFromDrawer($event, 'faq')"
+              class="flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-bold transition"
+              [ngClass]="activeSection() === 'faq' ? 'bg-[#6AA6DA] text-[#000000]' : 'text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'"
+            >
+              <span>الأسئلة الشائعة</span>
+            </a>
+            @if (plans().length > 0) {
+              <a
+                href="#plans"
+                (click)="scrollFromDrawer($event, 'plans')"
+                class="flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-bold transition"
+                [ngClass]="activeSection() === 'plans' ? 'bg-[#6AA6DA] text-[#000000]' : 'text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'"
+              >
+                <span>الباقات والأسعار</span>
+              </a>
+            }
+            <a
+              href="#footer"
+              (click)="scrollFromDrawer($event, 'footer')"
+              class="flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-bold transition"
+              [ngClass]="activeSection() === 'footer' ? 'bg-[#6AA6DA] text-[#000000]' : 'text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'"
+            >
+              <span>تواصل معنا</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Drawer Footer Theme Toggle -->
+        <button
+          type="button"
+          (click)="session.toggleTheme()"
+          class="mt-6 w-full px-4 py-3 rounded-2xl border border-[var(--border-color)] bg-[var(--surface-muted)] flex items-center justify-between text-sm font-bold text-[var(--text-primary)] hover:bg-[var(--surface-hover)] cursor-pointer"
+        >
+          <span>{{ session.theme() === 'dark' ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي' }}</span>
+          <span>{{ session.theme() === 'dark' ? '☀️' : '🌙' }}</span>
+        </button>
+      </aside>
 
       <!-- ================= 1. HERO SECTION (Full Screen Height + Black Overlay + Centered Content) ================= -->
       <section id="hero" class="relative min-h-screen min-h-[100svh] flex items-center justify-center overflow-hidden">
@@ -386,8 +557,8 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
         </div>
       </section>
 
-      <!-- ================= 2. ABOUT US & WHAT WE DO (#about) — Own Store/Invoice Icons ================= -->
-      <section id="about" class="relative overflow-hidden py-20 sm:py-24 bg-[var(--surface-mist)]/30 border-b border-[var(--border-color)]/70">
+      <!-- ================= 2. ABOUT US & WHAT WE DO (#about) — Compact Expandable Cards ================= -->
+      <section id="about" class="relative overflow-hidden py-12 sm:py-16 bg-[var(--surface-mist)]/30 border-b border-[var(--border-color)]/70">
         <!-- Isolated Decorative Icons (never touch top/bottom borders) -->
         <div
           class="pointer-events-none select-none absolute inset-x-0 top-8 bottom-8 z-0 overflow-hidden"
@@ -449,41 +620,43 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
             </div>
           </div>
 
-          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="rounded-3xl bg-[var(--surface-card)]/92 backdrop-blur-[2px] border border-[var(--border-color)] p-6 space-y-2 shadow-sm">
-              <div class="w-11 h-11 rounded-2xl bg-[#6AA6DA] text-[#000000] flex items-center justify-center font-extrabold text-lg">1</div>
-              <h3 class="font-bold text-base">بيع وفواتير سريعة</h3>
-              <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
-                طلّع فاتورة عميلك في ثوانٍ بالباركود أو البحث المباشر واطبعها بشكل مرتب وواضح.
-              </p>
-            </div>
-            <div class="rounded-3xl bg-[var(--surface-card)]/92 backdrop-blur-[2px] border border-[var(--border-color)] p-6 space-y-2 shadow-sm">
-              <div class="w-11 h-11 rounded-2xl bg-[#E1E5AC] text-[#000000] flex items-center justify-center font-extrabold text-lg">2</div>
-              <h3 class="font-bold text-base">متابعة المخزون لحظة بلحظة</h3>
-              <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
-                اعرف الكميات المتوفرة والأصناف اللي قربت تخلص أول بأول علشان شغلك ما يوقفش.
-              </p>
-            </div>
-            <div class="rounded-3xl bg-[var(--surface-card)]/92 backdrop-blur-[2px] border border-[var(--border-color)] p-6 space-y-2 shadow-sm">
-              <div class="w-11 h-11 rounded-2xl bg-[#E1E5AC] text-[#000000] flex items-center justify-center font-extrabold text-lg">3</div>
-              <h3 class="font-bold text-base">حسابات العملاء والموردين</h3>
-              <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
-                سجّل المبيعات الآجلة والدفعات والمشتريات والمرتجعات بدقة من غير دفاتر ورقية.
-              </p>
-            </div>
-            <div class="rounded-3xl bg-[var(--surface-card)]/92 backdrop-blur-[2px] border border-[var(--border-color)] p-6 space-y-2 shadow-sm">
-              <div class="w-11 h-11 rounded-2xl bg-[#6AA6DA] text-[#000000] flex items-center justify-center font-extrabold text-lg">4</div>
-              <h3 class="font-bold text-base">تقارير يومية واضحة</h3>
-              <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
-                تابع مبيعات يومك والمدفوع والمستحق في شاشة واحدة بسيطة تساعدك تاخد قرارات صح.
-              </p>
-            </div>
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            @for (card of aboutHighlights; track card.num; let idx = $index) {
+              <div class="rounded-2xl bg-[var(--surface-card)]/94 backdrop-blur-[2px] border border-[var(--border-color)] shadow-sm overflow-hidden">
+                <button
+                  type="button"
+                  (click)="toggleAbout(idx)"
+                  class="w-full p-4 flex items-center justify-between gap-3 text-right cursor-pointer hover:bg-[var(--surface-muted)]/40 transition"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span
+                      class="w-9 h-9 shrink-0 rounded-xl text-[#000000] flex items-center justify-center font-extrabold text-sm"
+                      [ngClass]="card.accent === 'cornflower' ? 'bg-[#6AA6DA]' : 'bg-[#E1E5AC]'"
+                    >
+                      {{ card.num }}
+                    </span>
+                    <span class="font-bold text-sm sm:text-base text-[var(--text-primary)]">{{ card.title }}</span>
+                  </div>
+                  <span
+                    class="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-sm font-extrabold"
+                    [ngClass]="openAboutIndex() === idx ? 'bg-[#6AA6DA] text-[#000000]' : 'bg-[var(--surface-muted)] text-[var(--text-primary)]'"
+                  >
+                    {{ openAboutIndex() === idx ? '−' : '+' }}
+                  </span>
+                </button>
+                @if (openAboutIndex() === idx) {
+                  <div class="px-4 pb-4 pt-1 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed border-t border-[var(--border-color)]/50">
+                    {{ card.desc }}
+                  </div>
+                }
+              </div>
+            }
           </div>
         </div>
       </section>
 
-      <!-- ================= 3. CHOOSE YOUR BUSINESS (#services) — Own Retail/Commerce Icons ================= -->
-      <section id="services" class="relative overflow-hidden py-20 sm:py-24 bg-[var(--app-bg)]">
+      <!-- ================= 3. CHOOSE YOUR BUSINESS (#services) — Compact Collapsible Cards ================= -->
+      <section id="services" class="relative overflow-hidden py-12 sm:py-16 bg-[var(--app-bg)]">
         <!-- Isolated Decorative Icons (never touch top/bottom borders) -->
         <div
           class="pointer-events-none select-none absolute inset-x-0 top-8 bottom-8 z-0 overflow-hidden"
@@ -535,50 +708,55 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
             </p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             @for (service of services(); track service.key) {
               <div
-                class="rounded-3xl border p-6 flex flex-col justify-between gap-5 backdrop-blur-[2px]"
+                class="rounded-2xl border p-4 flex flex-col gap-3 backdrop-blur-[2px]"
                 [ngClass]="
                   service.isAvailable
                     ? 'bg-[var(--surface-card)]/94 border-2 border-[#6AA6DA] shadow-sm'
                     : 'bg-[var(--surface-card)]/88 border-[var(--border-color)]'
                 "
               >
-                <div class="space-y-3">
-                  <div class="flex items-start justify-between gap-3">
-                    <h3 class="font-bold text-lg text-[var(--text-primary)]">{{ service.nameAr }}</h3>
+                <div class="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    (click)="toggleServiceCard(service.key)"
+                    class="flex-1 flex items-center justify-between gap-2 text-right cursor-pointer"
+                  >
+                    <h3 class="font-bold text-sm sm:text-base text-[var(--text-primary)]">{{ service.nameAr }}</h3>
                     <span
-                      class="shrink-0 px-3 py-1 rounded-full text-xs font-bold"
-                      [ngClass]="
-                        service.isAvailable
-                          ? 'bg-[#E1E5AC] text-[#000000]'
-                          : 'bg-[var(--surface-mist)] text-[var(--text-muted)]'
-                      "
+                      class="w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-xs font-extrabold"
+                      [ngClass]="openServiceKey() === service.key ? 'bg-[#6AA6DA] text-[#000000]' : 'bg-[var(--surface-muted)] text-[var(--text-primary)]'"
                     >
-                      {{ service.isAvailable ? 'متاح الآن' : 'قريباً' }}
+                      {{ openServiceKey() === service.key ? '−' : '+' }}
                     </span>
-                  </div>
-                  <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+                  </button>
+                  <span
+                    class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+                    [ngClass]="
+                      service.isAvailable
+                        ? 'bg-[#E1E5AC] text-[#000000]'
+                        : 'bg-[var(--surface-mist)] text-[var(--text-muted)]'
+                    "
+                  >
+                    {{ service.isAvailable ? 'متاح' : 'قريباً' }}
+                  </span>
+                </div>
+
+                @if (openServiceKey() === service.key) {
+                  <p class="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed pt-1 border-t border-[var(--border-color)]/50">
                     {{ service.descriptionAr }}
                   </p>
-                </div>
+                }
 
                 @if (service.isAvailable) {
                   <button
                     type="button"
                     (click)="startWithService(service.key)"
-                    class="w-full py-3 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-sm font-bold cursor-pointer"
+                    class="w-full py-2.5 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-xs sm:text-sm font-bold cursor-pointer"
                   >
                     اختر وابدأ الآن
-                  </button>
-                } @else {
-                  <button
-                    type="button"
-                    disabled
-                    class="w-full py-3 rounded-full border border-[var(--border-color)] bg-[var(--surface-muted)] text-[var(--text-muted)] text-sm font-medium cursor-not-allowed"
-                  >
-                    سيتوفر قريباً
                   </button>
                 }
               </div>
@@ -587,8 +765,8 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
         </div>
       </section>
 
-      <!-- ================= 3B. DETAILED VERTICAL FEATURES (#features) — Own Sparkle/Layer/Check Icons ================= -->
-      <section id="features" class="relative overflow-hidden py-20 sm:py-24 bg-[var(--surface-mist)]/30 border-t border-[var(--border-color)]/70">
+      <!-- ================= 3B. DETAILED VERTICAL FEATURES (#features) — Compact Collapsible Cards ================= -->
+      <section id="features" class="relative overflow-hidden py-12 sm:py-16 bg-[var(--surface-mist)]/30 border-t border-[var(--border-color)]/70">
         <!-- Isolated Decorative Icons -->
         <div
           class="pointer-events-none select-none absolute inset-x-0 top-8 bottom-8 z-0 overflow-hidden"
@@ -637,8 +815,8 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
             @for (item of verticalDetails; track item.key) {
               <button
                 type="button"
-                (click)="selectedFeatureKey.set(item.key)"
-                class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold border transition cursor-pointer flex items-center gap-2"
+                (click)="selectVerticalTab(item.key)"
+                class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition cursor-pointer flex items-center gap-2"
                 [ngClass]="
                   selectedFeatureKey() === item.key
                     ? 'bg-[#6AA6DA] border-[#6AA6DA] text-[#000000] shadow-sm'
@@ -691,17 +869,35 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 @for (h of detail.highlights; track h.title; let idx = $index) {
-                  <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-muted)]/60 p-5 space-y-2">
-                    <div
-                      class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-sm text-[#000000]"
-                      [ngClass]="idx % 2 === 0 ? 'bg-[#6AA6DA]' : 'bg-[#E1E5AC]'"
+                  <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-muted)]/60 overflow-hidden">
+                    <button
+                      type="button"
+                      (click)="toggleFeatureCard(idx)"
+                      class="w-full p-4 flex items-center justify-between gap-2.5 text-right cursor-pointer hover:bg-[var(--surface-muted)] transition"
                     >
-                      {{ idx + 1 }}
-                    </div>
-                    <h4 class="font-bold text-base text-[var(--text-primary)]">{{ h.title }}</h4>
-                    <p class="text-sm text-[var(--text-secondary)] leading-relaxed">{{ h.desc }}</p>
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span
+                          class="w-8 h-8 shrink-0 rounded-xl flex items-center justify-center font-extrabold text-xs text-[#000000]"
+                          [ngClass]="idx % 2 === 0 ? 'bg-[#6AA6DA]' : 'bg-[#E1E5AC]'"
+                        >
+                          {{ idx + 1 }}
+                        </span>
+                        <h4 class="font-bold text-sm sm:text-base text-[var(--text-primary)]">{{ h.title }}</h4>
+                      </div>
+                      <span
+                        class="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs font-extrabold"
+                        [ngClass]="openFeatureCardIndex() === idx ? 'bg-[#6AA6DA] text-[#000000]' : 'bg-[var(--surface-card)] text-[var(--text-primary)]'"
+                      >
+                        {{ openFeatureCardIndex() === idx ? '−' : '+' }}
+                      </span>
+                    </button>
+                    @if (openFeatureCardIndex() === idx) {
+                      <div class="px-4 pb-4 pt-1 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed border-t border-[var(--border-color)]/50">
+                        {{ h.desc }}
+                      </div>
+                    }
                   </div>
                 }
               </div>
@@ -710,8 +906,8 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
         </div>
       </section>
 
-      <!-- ================= 3C. HOW IT WORKS (#how-it-works) — Own Steps/Compass Icons ================= -->
-      <section id="how-it-works" class="relative overflow-hidden py-20 sm:py-24 bg-[var(--app-bg)] border-t border-[var(--border-color)]/70">
+      <!-- ================= 3C. HOW IT WORKS (#how-it-works) — Compact Collapsible Steps ================= -->
+      <section id="how-it-works" class="relative overflow-hidden py-12 sm:py-16 bg-[var(--app-bg)] border-t border-[var(--border-color)]/70">
         <!-- Isolated Decorative Icons -->
         <div
           class="pointer-events-none select-none absolute inset-x-0 top-8 bottom-8 z-0 overflow-hidden"
@@ -747,17 +943,35 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
             </p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            @for (st of howItWorks; track st.num) {
-              <div class="rounded-3xl border border-[var(--border-color)] bg-[var(--surface-card)]/94 backdrop-blur-[2px] p-6 space-y-4 shadow-sm">
-                <div
-                  class="w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-xl text-[#000000]"
-                  [ngClass]="st.accent === 'cornflower' ? 'bg-[#6AA6DA]' : 'bg-[#E1E5AC]'"
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            @for (st of howItWorks; track st.num; let idx = $index) {
+              <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-card)]/94 backdrop-blur-[2px] shadow-sm overflow-hidden">
+                <button
+                  type="button"
+                  (click)="toggleStep(idx)"
+                  class="w-full p-4 flex items-center justify-between gap-2.5 text-right cursor-pointer hover:bg-[var(--surface-muted)]/40 transition"
                 >
-                  {{ st.num }}
-                </div>
-                <h3 class="font-bold text-lg text-[var(--text-primary)]">{{ st.title }}</h3>
-                <p class="text-sm text-[var(--text-secondary)] leading-relaxed">{{ st.desc }}</p>
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span
+                      class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center font-extrabold text-sm text-[#000000]"
+                      [ngClass]="st.accent === 'cornflower' ? 'bg-[#6AA6DA]' : 'bg-[#E1E5AC]'"
+                    >
+                      {{ st.num }}
+                    </span>
+                    <h3 class="font-bold text-sm sm:text-base text-[var(--text-primary)]">{{ st.title }}</h3>
+                  </div>
+                  <span
+                    class="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs font-extrabold"
+                    [ngClass]="openStepIndex() === idx ? 'bg-[#6AA6DA] text-[#000000]' : 'bg-[var(--surface-muted)] text-[var(--text-primary)]'"
+                  >
+                    {{ openStepIndex() === idx ? '−' : '+' }}
+                  </span>
+                </button>
+                @if (openStepIndex() === idx) {
+                  <div class="px-4 pb-4 pt-1 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed border-t border-[var(--border-color)]/50">
+                    {{ st.desc }}
+                  </div>
+                }
               </div>
             }
           </div>
@@ -765,7 +979,7 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
           <div class="text-center">
             <a
               routerLink="/register"
-              class="inline-block px-8 py-3.5 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-sm sm:text-base font-bold shadow-sm transition"
+              class="inline-block px-8 py-3 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-sm font-bold shadow-sm transition"
             >
               ابدأ خطوتك الأولى الآن
             </a>
@@ -773,8 +987,8 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
         </div>
       </section>
 
-      <!-- ================= 3D. FAQ (#faq) — Own Help/Chat Icons ================= -->
-      <section id="faq" class="relative overflow-hidden py-20 sm:py-24 bg-[var(--surface-mist)]/25 border-t border-[var(--border-color)]/70">
+      <!-- ================= 3D. FAQ (#faq) — Compact Accordion ================= -->
+      <section id="faq" class="relative overflow-hidden py-12 sm:py-16 bg-[var(--surface-mist)]/25 border-t border-[var(--border-color)]/70">
         <!-- Isolated Decorative Icons -->
         <div
           class="pointer-events-none select-none absolute inset-x-0 top-8 bottom-8 z-0 overflow-hidden"
@@ -837,9 +1051,9 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
         </div>
       </section>
 
-      <!-- ================= 4. PLANS & PRICING (#plans) — Own Money/Wallet/Growth Icons ================= -->
+      <!-- ================= 4. PLANS & PRICING (#plans) — Compact Cards with Expandable Features ================= -->
       @if (plans().length > 0) {
-        <section id="plans" class="relative overflow-hidden py-20 sm:py-24 bg-[var(--surface-mist)]/25 border-t border-[var(--border-color)]/70">
+        <section id="plans" class="relative overflow-hidden py-12 sm:py-16 bg-[var(--surface-mist)]/25 border-t border-[var(--border-color)]/70">
           <!-- Isolated Decorative Icons (never touch top/bottom borders) -->
           <div
             class="pointer-events-none select-none absolute inset-x-0 top-8 bottom-8 z-0 overflow-hidden"
@@ -921,7 +1135,7 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
                       <div class="text-xs text-[var(--text-muted)] mt-1">لمدة {{ plan.durationDays }} يوم</div>
                     </div>
 
-                    <p class="text-sm text-[var(--text-secondary)] leading-relaxed">{{ plan.descriptionAr }}</p>
+                    <p class="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">{{ plan.descriptionAr }}</p>
 
                     <div class="grid grid-cols-3 gap-2 text-center text-xs">
                       <div class="rounded-xl bg-[var(--surface-muted)] p-2">فروع<div class="font-bold text-sm mt-0.5">{{ plan.maxBranches }}</div></div>
@@ -929,14 +1143,27 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
                       <div class="rounded-xl bg-[var(--surface-muted)] p-2">أجهزة<div class="font-bold text-sm mt-0.5">{{ plan.maxDevices }}</div></div>
                     </div>
 
-                    <ul class="space-y-2 text-sm text-[var(--text-secondary)] pt-1">
-                      @for (f of plan.features; track f) {
-                        <li class="flex items-start gap-2">
-                          <span class="font-bold" [ngClass]="session.theme() === 'dark' ? 'text-[#6AA6DA]' : 'text-[#2B6CA3]'">✓</span>
-                          <span>{{ f }}</span>
-                        </li>
+                    @if (plan.features.length > 0) {
+                      <button
+                        type="button"
+                        (click)="togglePlanFeatures(plan.id)"
+                        class="w-full py-2 px-3 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)]/60 flex items-center justify-between text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition cursor-pointer"
+                      >
+                        <span>{{ isPlanExpanded(plan.id) ? 'إخفاء مميزات الباقة' : 'عرض مميزات الباقة (' + plan.features.length + ')' }}</span>
+                        <span>{{ isPlanExpanded(plan.id) ? '−' : '+' }}</span>
+                      </button>
+
+                      @if (isPlanExpanded(plan.id)) {
+                        <ul class="space-y-2 text-xs sm:text-sm text-[var(--text-secondary)] pt-1">
+                          @for (f of plan.features; track f) {
+                            <li class="flex items-start gap-2">
+                              <span class="font-bold" [ngClass]="session.theme() === 'dark' ? 'text-[#6AA6DA]' : 'text-[#2B6CA3]'">✓</span>
+                              <span>{{ f }}</span>
+                            </li>
+                          }
+                        </ul>
                       }
-                    </ul>
+                    }
                   </div>
 
                   <a
@@ -1029,19 +1256,63 @@ export class HomePageComponent implements OnInit {
   readonly isScrolled = signal(false);
   readonly activeSection = signal<'hero' | 'about' | 'services' | 'features' | 'how-it-works' | 'faq' | 'plans' | 'footer'>('hero');
 
+  readonly aboutHighlights = ABOUT_HIGHLIGHTS;
   readonly verticalDetails = VERTICAL_FEATURE_DETAILS;
   readonly howItWorks = HOW_IT_WORKS_STEPS;
   readonly faqItems = FAQ_ITEMS;
 
+  readonly drawerOpen = signal(false);
   readonly selectedFeatureKey = signal<string>('GeneralCashier');
-  readonly openFaqIndex = signal<number | null>(0);
+  readonly openAboutIndex = signal<number | null>(null);
+  readonly openServiceKey = signal<string | null>('GeneralCashier');
+  readonly openFeatureCardIndex = signal<number | null>(null);
+  readonly openStepIndex = signal<number | null>(null);
+  readonly openFaqIndex = signal<number | null>(null);
+  readonly expandedPlanIds = signal<string[]>([]);
 
   activeFeatureDetail(): VerticalFeatureDetail | undefined {
     return this.verticalDetails.find((v) => v.key === this.selectedFeatureKey()) ?? this.verticalDetails[0];
   }
 
+  selectVerticalTab(key: string): void {
+    this.selectedFeatureKey.set(key);
+    this.openFeatureCardIndex.set(null);
+  }
+
+  toggleAbout(idx: number): void {
+    this.openAboutIndex.set(this.openAboutIndex() === idx ? null : idx);
+  }
+
+  toggleServiceCard(key: string): void {
+    this.openServiceKey.set(this.openServiceKey() === key ? null : key);
+  }
+
+  toggleFeatureCard(idx: number): void {
+    this.openFeatureCardIndex.set(this.openFeatureCardIndex() === idx ? null : idx);
+  }
+
+  toggleStep(idx: number): void {
+    this.openStepIndex.set(this.openStepIndex() === idx ? null : idx);
+  }
+
   toggleFaq(idx: number): void {
     this.openFaqIndex.set(this.openFaqIndex() === idx ? null : idx);
+  }
+
+  isPlanExpanded(id: string): boolean {
+    return this.expandedPlanIds().includes(id);
+  }
+
+  togglePlanFeatures(id: string): void {
+    const current = this.expandedPlanIds();
+    this.expandedPlanIds.set(
+      current.includes(id) ? current.filter((x) => x !== id) : [...current, id],
+    );
+  }
+
+  scrollFromDrawer(event: Event, sectionId: string): void {
+    this.drawerOpen.set(false);
+    this.scrollToSection(event, sectionId);
   }
 
   readonly siteSettings = signal<GeneralSettings>({
