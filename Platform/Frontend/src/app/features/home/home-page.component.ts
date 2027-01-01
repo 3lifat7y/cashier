@@ -87,7 +87,7 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
           <a
             routerLink="/"
             class="text-2xl sm:text-3xl font-black tracking-tight select-none"
-            [ngClass]="isScrolled() ? 'text-[var(--text-primary)]' : (session.theme() === 'dark' ? 'text-[#FBFBF8]' : 'text-[#000000]')"
+            [ngClass]="isScrolled() ? 'text-[var(--text-primary)]' : 'text-[#FBFBF8] drop-shadow-sm'"
           >
             {{ siteSettings().platformName || 'كاشير' }}
           </a>
@@ -102,9 +102,7 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
               [ngClass]="
                 isScrolled()
                   ? 'border-[var(--border-color)] bg-[var(--surface-muted)] text-[var(--text-primary)]'
-                  : (session.theme() === 'dark'
-                      ? 'border-white/30 bg-black/25 text-[#E1E5AC] hover:bg-black/45'
-                      : 'border-black/20 bg-white/60 text-[#000000] hover:bg-white/85')
+                  : 'border-white/35 bg-black/30 text-[#FBFBF8] hover:bg-black/50 backdrop-blur-sm'
               "
               [attr.aria-label]="session.theme() === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'"
               [attr.title]="session.theme() === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'"
@@ -145,9 +143,7 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
                 [ngClass]="
                   isScrolled()
                     ? 'border-[var(--border-strong)] bg-transparent text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'
-                    : (session.theme() === 'dark'
-                        ? 'border-white/50 bg-black/25 text-[#FBFBF8] hover:bg-black/45'
-                        : 'border-black/25 bg-white/70 text-[#000000] hover:bg-white')
+                    : 'border-white/50 bg-black/30 text-[#FBFBF8] hover:bg-black/50 backdrop-blur-sm'
                 "
               >
                 تسجيل الدخول
@@ -163,8 +159,8 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
         </div>
       </header>
 
-      <!-- ================= 1. HERO SECTION (Clean Warehouse Photo + Light Overlay) ================= -->
-      <section class="relative min-h-[88vh] flex items-center overflow-hidden">
+      <!-- ================= 1. HERO SECTION (Full Screen Height + Black Overlay + Centered Content) ================= -->
+      <section class="relative min-h-screen min-h-[100svh] flex items-center justify-center overflow-hidden">
         <!-- Background Image -->
         <img
           src="/images/hero-warehouse.jpg"
@@ -172,38 +168,27 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
           class="absolute inset-0 w-full h-full object-cover object-center"
         />
 
-        <!-- Very subtle readability gradient (keeps warehouse photo bright and clearly visible) -->
+        <!-- Soft black overlay in both dark mode and light mode -->
         <div
-          class="absolute inset-0"
-          [ngClass]="
-            session.theme() === 'dark'
-              ? 'bg-gradient-to-l from-black/75 via-black/45 to-black/15'
-              : 'bg-gradient-to-l from-[#FBFBF8]/88 via-[#FBFBF8]/62 to-[#FBFBF8]/18'
-          "
+          class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/42 to-black/55"
         ></div>
 
-        <!-- Hero Content -->
-        <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 pt-28 pb-16 w-full">
-          <div class="max-w-2xl space-y-6">
+        <!-- Centered Hero Content -->
+        <div class="relative z-10 max-w-4xl mx-auto px-5 sm:px-8 pt-24 pb-16 w-full text-center flex flex-col items-center">
+          <div class="space-y-6 flex flex-col items-center">
             <span class="inline-block px-4 py-1.5 rounded-full bg-[#E1E5AC] text-[#000000] text-xs sm:text-sm font-bold shadow-sm">
               شريكك اليومي في إدارة محلك بسهولة
             </span>
 
-            <h1
-              class="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.2] tracking-tight"
-              [ngClass]="session.theme() === 'dark' ? 'text-[#FBFBF8]' : 'text-[#000000]'"
-            >
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.22] tracking-tight text-[#FBFBF8] drop-shadow-sm">
               {{ siteSettings().heroHeadlineAr }}
             </h1>
 
-            <p
-              class="text-base sm:text-lg leading-relaxed max-w-xl font-medium"
-              [ngClass]="session.theme() === 'dark' ? 'text-[#DBE3E9]' : 'text-[#1E252B]'"
-            >
+            <p class="text-base sm:text-lg leading-relaxed max-w-2xl mx-auto font-medium text-[#FBFBF8]/92">
               {{ siteSettings().heroSubtitleAr }}
             </p>
 
-            <div class="flex flex-wrap items-center gap-3 pt-2">
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
               <a
                 routerLink="/register"
                 class="px-8 py-3.5 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-sm sm:text-base font-bold shadow-md transition"
@@ -212,12 +197,7 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
               </a>
               <a
                 href="#services"
-                class="px-7 py-3.5 rounded-full text-sm sm:text-base font-bold border transition"
-                [ngClass]="
-                  session.theme() === 'dark'
-                    ? 'border-white/45 bg-black/30 text-[#FBFBF8] hover:bg-black/50'
-                    : 'border-black/20 bg-white/80 text-[#000000] hover:bg-white'
-                "
+                class="px-7 py-3.5 rounded-full text-sm sm:text-base font-bold border border-white/50 bg-black/35 text-[#FBFBF8] hover:bg-black/55 backdrop-blur-sm transition"
               >
                 تعرّف على المجالات
               </a>
