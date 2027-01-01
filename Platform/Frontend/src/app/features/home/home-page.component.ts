@@ -234,8 +234,8 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
             {{ siteSettings().platformName || 'كاشير' }}
           </a>
 
-          <!-- Center Nav Links (Visible on Tablet & Desktop) -->
-          <div class="hidden md:flex items-center gap-4 lg:gap-6 text-xs lg:text-sm">
+          <!-- Center Nav Links (Desktop lg+) -->
+          <div class="hidden lg:flex items-center gap-6 text-sm">
             <a
               href="#hero"
               (click)="scrollToSection($event, 'hero')"
@@ -342,17 +342,23 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
               </a>
             }
 
-            <!-- Sidebar Drawer Toggle Button -->
+            <!-- Sidebar Drawer Toggle Button (Only visible when navbar links collapse < lg) -->
             <button
               type="button"
-              (click)="drawerOpen.set(true)"
-              class="w-10 h-10 rounded-full flex items-center justify-center bg-[#EFF3F6] border border-[#DBE3E9] text-[#000000] hover:bg-[#DBE3E9] transition cursor-pointer"
-              aria-label="فتح القائمة"
-              title="القائمة"
+              (click)="drawerOpen.set(!drawerOpen())"
+              class="lg:hidden w-10 h-10 rounded-full flex items-center justify-center bg-[#EFF3F6] border border-[#DBE3E9] text-[#000000] hover:bg-[#DBE3E9] transition cursor-pointer"
+              [attr.aria-label]="drawerOpen() ? 'إغلاق القائمة' : 'فتح القائمة'"
+              [attr.title]="drawerOpen() ? 'إغلاق القائمة' : 'القائمة'"
             >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
+              @if (drawerOpen()) {
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              } @else {
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+              }
             </button>
           </div>
         </nav>
@@ -361,12 +367,12 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
       <!-- ================= SLIDE-OVER SIDEBAR DRAWER ================= -->
       @if (drawerOpen()) {
         <div
-          class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] transition-opacity"
+          class="lg:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] transition-opacity"
           (click)="drawerOpen.set(false)"
         ></div>
       }
       <aside
-        class="fixed top-0 right-0 bottom-0 z-50 w-80 max-w-[85vw] bg-[var(--surface-card)] border-l border-[var(--border-color)] shadow-2xl flex flex-col justify-between p-6 transition-transform duration-300 ease-out overflow-y-auto"
+        class="lg:hidden fixed top-0 right-0 bottom-0 z-50 w-80 max-w-[85vw] bg-[var(--surface-card)] border-l border-[var(--border-color)] shadow-2xl flex flex-col p-6 transition-transform duration-300 ease-out overflow-y-auto"
         [ngClass]="drawerOpen() ? 'translate-x-0 pointer-events-auto' : 'translate-x-full pointer-events-none'"
         aria-label="القائمة الجانبية"
       >
@@ -497,16 +503,6 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
             </a>
           </nav>
         </div>
-
-        <!-- Drawer Footer Theme Toggle -->
-        <button
-          type="button"
-          (click)="session.toggleTheme()"
-          class="mt-6 w-full px-4 py-3 rounded-2xl border border-[var(--border-color)] bg-[var(--surface-muted)] flex items-center justify-between text-sm font-bold text-[var(--text-primary)] hover:bg-[var(--surface-hover)] cursor-pointer"
-        >
-          <span>{{ session.theme() === 'dark' ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي' }}</span>
-          <span>{{ session.theme() === 'dark' ? '☀️' : '🌙' }}</span>
-        </button>
       </aside>
 
       <!-- ================= 1. HERO SECTION (Full Screen Height + Black Overlay + Centered Content) ================= -->
