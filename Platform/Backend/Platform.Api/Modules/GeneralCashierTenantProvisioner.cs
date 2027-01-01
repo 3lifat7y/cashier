@@ -54,10 +54,17 @@ public class GeneralCashierTenantProvisioner : ITenantModuleProvisioner
             .Include(u => u.SectionPermissions)
             .FirstOrDefaultAsync(
                 u => u.TenantId == tenant.Id && u.PhoneNumber == normalizedPhone,
-                cancellationToken);
+                cancellationToken)
+            ?? await _posDb.AppUsers
+                .IgnoreQueryFilters()
+                .Include(u => u.SectionPermissions)
+                .FirstOrDefaultAsync(
+                    u => u.PhoneNumber == normalizedPhone,
+                    cancellationToken);
 
         if (existing is not null)
         {
+            existing.TenantId = tenant.Id;
             if (existing.IsDeleted)
             {
                 existing.IsDeleted = false;
