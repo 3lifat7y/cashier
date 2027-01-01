@@ -221,7 +221,7 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
           <!-- Brand Wordmark (Compact Arabic "كاشير") -->
           <a
             href="#hero"
-            (click)="setActive('hero')"
+            (click)="scrollToSection($event, 'hero')"
             class="text-2xl sm:text-[26px] font-extrabold text-[#000000] leading-none select-none shrink-0"
           >
             {{ siteSettings().platformName || 'كاشير' }}
@@ -231,7 +231,7 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
           <div class="hidden lg:flex items-center gap-6 text-sm">
             <a
               href="#hero"
-              (click)="setActive('hero')"
+              (click)="scrollToSection($event, 'hero')"
               class="pb-1 border-b-2 transition whitespace-nowrap"
               [ngClass]="activeSection() === 'hero' ? 'font-bold text-[#000000] border-[#6AA6DA]' : 'font-medium text-[#3E4C59] border-transparent hover:text-[#000000]'"
             >
@@ -239,7 +239,7 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
             </a>
             <a
               href="#about"
-              (click)="setActive('about')"
+              (click)="scrollToSection($event, 'about')"
               class="pb-1 border-b-2 transition whitespace-nowrap"
               [ngClass]="activeSection() === 'about' ? 'font-bold text-[#000000] border-[#6AA6DA]' : 'font-medium text-[#3E4C59] border-transparent hover:text-[#000000]'"
             >
@@ -247,7 +247,7 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
             </a>
             <a
               href="#services"
-              (click)="setActive('services')"
+              (click)="scrollToSection($event, 'services')"
               class="pb-1 border-b-2 transition whitespace-nowrap"
               [ngClass]="activeSection() === 'services' ? 'font-bold text-[#000000] border-[#6AA6DA]' : 'font-medium text-[#3E4C59] border-transparent hover:text-[#000000]'"
             >
@@ -255,7 +255,7 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
             </a>
             <a
               href="#features"
-              (click)="setActive('features')"
+              (click)="scrollToSection($event, 'features')"
               class="pb-1 border-b-2 transition whitespace-nowrap"
               [ngClass]="activeSection() === 'features' ? 'font-bold text-[#000000] border-[#6AA6DA]' : 'font-medium text-[#3E4C59] border-transparent hover:text-[#000000]'"
             >
@@ -264,7 +264,7 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
             @if (plans().length > 0) {
               <a
                 href="#plans"
-                (click)="setActive('plans')"
+                (click)="scrollToSection($event, 'plans')"
                 class="pb-1 border-b-2 transition whitespace-nowrap"
                 [ngClass]="activeSection() === 'plans' ? 'font-bold text-[#000000] border-[#6AA6DA]' : 'font-medium text-[#3E4C59] border-transparent hover:text-[#000000]'"
               >
@@ -273,7 +273,7 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
             }
             <a
               href="#footer"
-              (click)="setActive('footer')"
+              (click)="scrollToSection($event, 'footer')"
               class="pb-1 border-b-2 transition whitespace-nowrap"
               [ngClass]="activeSection() === 'footer' ? 'font-bold text-[#000000] border-[#6AA6DA]' : 'font-medium text-[#3E4C59] border-transparent hover:text-[#000000]'"
             >
@@ -376,6 +376,7 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
               </a>
               <a
                 href="#services"
+                (click)="scrollToSection($event, 'services')"
                 class="px-7 py-3.5 rounded-full text-sm sm:text-base font-bold border border-white/50 bg-black/35 text-[#FBFBF8] hover:bg-black/55 backdrop-blur-sm transition"
               >
                 تعرّف على المجالات
@@ -978,6 +979,8 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
                   <li>
                     @if (lnk.url.startsWith('/')) {
                       <a [routerLink]="lnk.url" class="hover:text-[#6AA6DA] transition">{{ lnk.label }}</a>
+                    } @else if (lnk.url.startsWith('#')) {
+                      <a [href]="lnk.url" (click)="scrollToSection($event, lnk.url.slice(1))" class="hover:text-[#6AA6DA] transition">{{ lnk.label }}</a>
                     } @else {
                       <a [href]="lnk.url" class="hover:text-[#6AA6DA] transition">{{ lnk.label }}</a>
                     }
@@ -1061,12 +1064,33 @@ export class HomePageComponent implements OnInit {
 
   readonly footerLinks = signal<FooterLink[]>(FALLBACK_FOOTER_LINKS);
 
+  private scrollRafId: number | null = null;
+  private isProgrammaticScroll = false;
+
+  @HostListener('window:wheel')
+  @HostListener('window:touchstart')
+  cancelAutoScroll(): void {
+    if (this.scrollRafId !== null) {
+      cancelAnimationFrame(this.scrollRafId);
+      this.scrollRafId = null;
+      this.isProgrammaticScroll = false;
+    }
+  }
+
   @HostListener('window:scroll')
   onScroll(): void {
     const y = window.scrollY;
     this.isScrolled.set(y > 40);
 
-    const probe = y + 180;
+    if (this.isProgrammaticScroll) return;
+
+    const nearBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 60;
+    if (nearBottom) {
+      this.activeSection.set('footer');
+      return;
+    }
+
+    const probe = y + 140;
     const ids: Array<'footer' | 'plans' | 'faq' | 'how-it-works' | 'features' | 'services' | 'about' | 'hero'> = [
       'footer',
       'plans',
@@ -1086,8 +1110,54 @@ export class HomePageComponent implements OnInit {
     }
   }
 
-  setActive(section: 'hero' | 'about' | 'services' | 'features' | 'how-it-works' | 'faq' | 'plans' | 'footer'): void {
-    this.activeSection.set(section);
+  scrollToSection(event: Event, sectionId: string): void {
+    const el = document.getElementById(sectionId);
+    if (!el) return;
+    event.preventDefault();
+
+    this.cancelAutoScroll();
+
+    const validSections = ['hero', 'about', 'services', 'features', 'how-it-works', 'faq', 'plans', 'footer'] as const;
+    if ((validSections as readonly string[]).includes(sectionId)) {
+      this.activeSection.set(sectionId as (typeof validSections)[number]);
+    }
+
+    const header = document.querySelector('header nav');
+    const navOffset = sectionId === 'hero'
+      ? 0
+      : Math.ceil((header?.getBoundingClientRect().bottom ?? 88) + 6);
+
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const rawTarget = sectionId === 'hero' ? 0 : el.getBoundingClientRect().top + window.scrollY - navOffset;
+    const targetY = Math.min(maxScroll, Math.max(0, rawTarget));
+    const startY = window.scrollY;
+    const distance = targetY - startY;
+
+    if (Math.abs(distance) < 2) {
+      return;
+    }
+
+    const duration = Math.min(800, Math.max(480, Math.abs(distance) * 0.35));
+    const startTime = performance.now();
+    this.isProgrammaticScroll = true;
+
+    const easeInOutCubic = (t: number): number =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const step = (now: number): void => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      window.scrollTo({ top: startY + distance * easeInOutCubic(progress), behavior: 'instant' as ScrollBehavior });
+      if (progress < 1) {
+        this.scrollRafId = requestAnimationFrame(step);
+      } else {
+        this.scrollRafId = null;
+        this.isProgrammaticScroll = false;
+        this.isScrolled.set(window.scrollY > 40);
+      }
+    };
+
+    this.scrollRafId = requestAnimationFrame(step);
   }
 
   ngOnInit(): void {
