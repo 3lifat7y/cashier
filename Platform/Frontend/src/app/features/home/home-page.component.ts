@@ -553,8 +553,8 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
         </div>
       </section>
 
-      <!-- ================= 2. ABOUT US & WHAT WE DO (#about) — Compact Expandable Cards ================= -->
-      <section id="about" class="relative overflow-hidden py-12 sm:py-16 bg-[var(--surface-mist)]/30 border-b border-[var(--border-color)]/70">
+      <!-- ================= 2. ABOUT US & WHAT WE DO (#about) — Full on Desktop, Collapsible on Mobile ================= -->
+      <section id="about" class="relative overflow-hidden py-12 sm:py-20 lg:py-24 bg-[var(--surface-mist)]/30 border-b border-[var(--border-color)]/70">
         <!-- Isolated Decorative Icons (never touch top/bottom borders) -->
         <div
           class="pointer-events-none select-none absolute inset-x-0 top-8 bottom-8 z-0 overflow-hidden"
@@ -616,17 +616,17 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
             </div>
           </div>
 
-          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             @for (card of aboutHighlights; track card.num; let idx = $index) {
-              <div class="rounded-2xl bg-[var(--surface-card)]/94 backdrop-blur-[2px] border border-[var(--border-color)] shadow-sm overflow-hidden">
+              <div class="rounded-2xl sm:rounded-3xl bg-[var(--surface-card)]/94 backdrop-blur-[2px] border border-[var(--border-color)] shadow-sm overflow-hidden">
                 <button
                   type="button"
                   (click)="toggleAbout(idx)"
-                  class="w-full p-4 flex items-center justify-between gap-3 text-right cursor-pointer hover:bg-[var(--surface-muted)]/40 transition"
+                  class="w-full p-4 sm:p-6 sm:pb-2 flex items-center justify-between gap-3 text-right cursor-pointer sm:cursor-default hover:bg-[var(--surface-muted)]/40 sm:hover:bg-transparent transition"
                 >
-                  <div class="flex items-center gap-3 min-w-0">
+                  <div class="flex items-center sm:flex-col sm:items-start gap-3 min-w-0">
                     <span
-                      class="w-9 h-9 shrink-0 rounded-xl text-[#000000] flex items-center justify-center font-extrabold text-sm"
+                      class="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-xl sm:rounded-2xl text-[#000000] flex items-center justify-center font-extrabold text-sm sm:text-lg"
                       [ngClass]="card.accent === 'cornflower' ? 'bg-[#6AA6DA]' : 'bg-[#E1E5AC]'"
                     >
                       {{ card.num }}
@@ -634,25 +634,26 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
                     <span class="font-bold text-sm sm:text-base text-[var(--text-primary)]">{{ card.title }}</span>
                   </div>
                   <span
-                    class="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-sm font-extrabold"
+                    class="sm:hidden w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-sm font-extrabold"
                     [ngClass]="openAboutIndex() === idx ? 'bg-[#6AA6DA] text-[#000000]' : 'bg-[var(--surface-muted)] text-[var(--text-primary)]'"
                   >
                     {{ openAboutIndex() === idx ? '−' : '+' }}
                   </span>
                 </button>
-                @if (openAboutIndex() === idx) {
-                  <div class="px-4 pb-4 pt-1 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed border-t border-[var(--border-color)]/50">
-                    {{ card.desc }}
-                  </div>
-                }
+                <div
+                  class="px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-0 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed border-t sm:border-t-0 border-[var(--border-color)]/50"
+                  [ngClass]="openAboutIndex() === idx ? 'block' : 'hidden sm:block'"
+                >
+                  {{ card.desc }}
+                </div>
               </div>
             }
           </div>
         </div>
       </section>
 
-      <!-- ================= 3. CHOOSE YOUR BUSINESS (#services) — Compact Collapsible Cards ================= -->
-      <section id="services" class="relative overflow-hidden py-12 sm:py-16 bg-[var(--app-bg)]">
+      <!-- ================= 3. CHOOSE YOUR BUSINESS (#services) — Full on Desktop, Collapsible on Mobile ================= -->
+      <section id="services" class="relative overflow-hidden py-12 sm:py-20 lg:py-24 bg-[var(--app-bg)]">
         <!-- Isolated Decorative Icons (never touch top/bottom borders) -->
         <div
           class="pointer-events-none select-none absolute inset-x-0 top-8 bottom-8 z-0 overflow-hidden"
@@ -704,55 +705,66 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
             </p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 md:gap-6">
             @for (service of services(); track service.key) {
               <div
-                class="rounded-2xl border p-4 flex flex-col gap-3 backdrop-blur-[2px]"
+                class="rounded-2xl md:rounded-3xl border p-4 md:p-6 flex flex-col justify-between gap-3 md:gap-5 backdrop-blur-[2px]"
                 [ngClass]="
                   service.isAvailable
                     ? 'bg-[var(--surface-card)]/94 border-2 border-[#6AA6DA] shadow-sm'
                     : 'bg-[var(--surface-card)]/88 border-[var(--border-color)]'
                 "
               >
-                <div class="flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    (click)="toggleServiceCard(service.key)"
-                    class="flex-1 flex items-center justify-between gap-2 text-right cursor-pointer"
-                  >
-                    <h3 class="font-bold text-sm sm:text-base text-[var(--text-primary)]">{{ service.nameAr }}</h3>
-                    <span
-                      class="w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-xs font-extrabold"
-                      [ngClass]="openServiceKey() === service.key ? 'bg-[#6AA6DA] text-[#000000]' : 'bg-[var(--surface-muted)] text-[var(--text-primary)]'"
+                <div class="space-y-2 md:space-y-3">
+                  <div class="flex items-center md:items-start justify-between gap-2 md:gap-3">
+                    <button
+                      type="button"
+                      (click)="toggleServiceCard(service.key)"
+                      class="flex-1 flex items-center justify-between gap-2 text-right cursor-pointer md:cursor-default"
                     >
-                      {{ openServiceKey() === service.key ? '−' : '+' }}
+                      <h3 class="font-bold text-sm md:text-lg text-[var(--text-primary)]">{{ service.nameAr }}</h3>
+                      <span
+                        class="md:hidden w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-xs font-extrabold"
+                        [ngClass]="openServiceKey() === service.key ? 'bg-[#6AA6DA] text-[#000000]' : 'bg-[var(--surface-muted)] text-[var(--text-primary)]'"
+                      >
+                        {{ openServiceKey() === service.key ? '−' : '+' }}
+                      </span>
+                    </button>
+                    <span
+                      class="shrink-0 px-2.5 md:px-3 py-0.5 md:py-1 rounded-full text-[11px] md:text-xs font-bold"
+                      [ngClass]="
+                        service.isAvailable
+                          ? 'bg-[#E1E5AC] text-[#000000]'
+                          : 'bg-[var(--surface-mist)] text-[var(--text-muted)]'
+                      "
+                    >
+                      {{ service.isAvailable ? 'متاح الآن' : 'قريباً' }}
                     </span>
-                  </button>
-                  <span
-                    class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold"
-                    [ngClass]="
-                      service.isAvailable
-                        ? 'bg-[#E1E5AC] text-[#000000]'
-                        : 'bg-[var(--surface-mist)] text-[var(--text-muted)]'
-                    "
-                  >
-                    {{ service.isAvailable ? 'متاح' : 'قريباً' }}
-                  </span>
-                </div>
+                  </div>
 
-                @if (openServiceKey() === service.key) {
-                  <p class="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed pt-1 border-t border-[var(--border-color)]/50">
+                  <p
+                    class="text-xs md:text-sm text-[var(--text-secondary)] leading-relaxed pt-1 md:pt-0 border-t md:border-t-0 border-[var(--border-color)]/50"
+                    [ngClass]="openServiceKey() === service.key ? 'block' : 'hidden md:block'"
+                  >
                     {{ service.descriptionAr }}
                   </p>
-                }
+                </div>
 
                 @if (service.isAvailable) {
                   <button
                     type="button"
                     (click)="startWithService(service.key)"
-                    class="w-full py-2.5 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-xs sm:text-sm font-bold cursor-pointer"
+                    class="w-full py-2.5 md:py-3 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-xs md:text-sm font-bold cursor-pointer"
                   >
                     اختر وابدأ الآن
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    disabled
+                    class="hidden md:block w-full py-3 rounded-full border border-[var(--border-color)] bg-[var(--surface-muted)] text-[var(--text-muted)] text-sm font-medium cursor-not-allowed"
+                  >
+                    سيتوفر قريباً
                   </button>
                 }
               </div>
@@ -761,8 +773,8 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
         </div>
       </section>
 
-      <!-- ================= 3B. DETAILED VERTICAL FEATURES (#features) — Compact Collapsible Cards ================= -->
-      <section id="features" class="relative overflow-hidden py-12 sm:py-16 bg-[var(--surface-mist)]/30 border-t border-[var(--border-color)]/70">
+      <!-- ================= 3B. DETAILED VERTICAL FEATURES (#features) — Full on Desktop, Collapsible on Mobile ================= -->
+      <section id="features" class="relative overflow-hidden py-12 sm:py-20 lg:py-24 bg-[var(--surface-mist)]/30 border-t border-[var(--border-color)]/70">
         <!-- Isolated Decorative Icons -->
         <div
           class="pointer-events-none select-none absolute inset-x-0 top-8 bottom-8 z-0 overflow-hidden"
@@ -865,17 +877,17 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
                 @for (h of detail.highlights; track h.title; let idx = $index) {
                   <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-muted)]/60 overflow-hidden">
                     <button
                       type="button"
                       (click)="toggleFeatureCard(idx)"
-                      class="w-full p-4 flex items-center justify-between gap-2.5 text-right cursor-pointer hover:bg-[var(--surface-muted)] transition"
+                      class="w-full p-4 sm:p-5 sm:pb-2 flex items-center justify-between gap-2.5 text-right cursor-pointer sm:cursor-default hover:bg-[var(--surface-muted)] sm:hover:bg-transparent transition"
                     >
-                      <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="flex items-center sm:flex-col sm:items-start gap-2.5 sm:gap-2 min-w-0">
                         <span
-                          class="w-8 h-8 shrink-0 rounded-xl flex items-center justify-center font-extrabold text-xs text-[#000000]"
+                          class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl flex items-center justify-center font-extrabold text-xs sm:text-sm text-[#000000]"
                           [ngClass]="idx % 2 === 0 ? 'bg-[#6AA6DA]' : 'bg-[#E1E5AC]'"
                         >
                           {{ idx + 1 }}
@@ -883,17 +895,18 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
                         <h4 class="font-bold text-sm sm:text-base text-[var(--text-primary)]">{{ h.title }}</h4>
                       </div>
                       <span
-                        class="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs font-extrabold"
+                        class="sm:hidden w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs font-extrabold"
                         [ngClass]="openFeatureCardIndex() === idx ? 'bg-[#6AA6DA] text-[#000000]' : 'bg-[var(--surface-card)] text-[var(--text-primary)]'"
                       >
                         {{ openFeatureCardIndex() === idx ? '−' : '+' }}
                       </span>
                     </button>
-                    @if (openFeatureCardIndex() === idx) {
-                      <div class="px-4 pb-4 pt-1 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed border-t border-[var(--border-color)]/50">
-                        {{ h.desc }}
-                      </div>
-                    }
+                    <div
+                      class="px-4 pb-4 pt-1 sm:px-5 sm:pb-5 sm:pt-0 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed border-t sm:border-t-0 border-[var(--border-color)]/50"
+                      [ngClass]="openFeatureCardIndex() === idx ? 'block' : 'hidden sm:block'"
+                    >
+                      {{ h.desc }}
+                    </div>
                   </div>
                 }
               </div>
@@ -902,8 +915,8 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
         </div>
       </section>
 
-      <!-- ================= 3C. HOW IT WORKS (#how-it-works) — Compact Collapsible Steps ================= -->
-      <section id="how-it-works" class="relative overflow-hidden py-12 sm:py-16 bg-[var(--app-bg)] border-t border-[var(--border-color)]/70">
+      <!-- ================= 3C. HOW IT WORKS (#how-it-works) — Full on Desktop, Collapsible on Mobile ================= -->
+      <section id="how-it-works" class="relative overflow-hidden py-12 sm:py-20 lg:py-24 bg-[var(--app-bg)] border-t border-[var(--border-color)]/70">
         <!-- Isolated Decorative Icons -->
         <div
           class="pointer-events-none select-none absolute inset-x-0 top-8 bottom-8 z-0 overflow-hidden"
@@ -939,35 +952,36 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
             </p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
             @for (st of howItWorks; track st.num; let idx = $index) {
-              <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-card)]/94 backdrop-blur-[2px] shadow-sm overflow-hidden">
+              <div class="rounded-2xl sm:rounded-3xl border border-[var(--border-color)] bg-[var(--surface-card)]/94 backdrop-blur-[2px] shadow-sm overflow-hidden">
                 <button
                   type="button"
                   (click)="toggleStep(idx)"
-                  class="w-full p-4 flex items-center justify-between gap-2.5 text-right cursor-pointer hover:bg-[var(--surface-muted)]/40 transition"
+                  class="w-full p-4 sm:p-6 sm:pb-3 flex items-center justify-between gap-2.5 text-right cursor-pointer sm:cursor-default hover:bg-[var(--surface-muted)]/40 sm:hover:bg-transparent transition"
                 >
-                  <div class="flex items-center gap-3 min-w-0">
+                  <div class="flex items-center sm:flex-col sm:items-start gap-3 sm:gap-4 min-w-0">
                     <span
-                      class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center font-extrabold text-sm text-[#000000]"
+                      class="w-9 h-9 sm:w-12 sm:h-12 shrink-0 rounded-xl sm:rounded-2xl flex items-center justify-center font-extrabold text-sm sm:text-xl text-[#000000]"
                       [ngClass]="st.accent === 'cornflower' ? 'bg-[#6AA6DA]' : 'bg-[#E1E5AC]'"
                     >
                       {{ st.num }}
                     </span>
-                    <h3 class="font-bold text-sm sm:text-base text-[var(--text-primary)]">{{ st.title }}</h3>
+                    <h3 class="font-bold text-sm sm:text-lg text-[var(--text-primary)]">{{ st.title }}</h3>
                   </div>
                   <span
-                    class="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs font-extrabold"
+                    class="sm:hidden w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs font-extrabold"
                     [ngClass]="openStepIndex() === idx ? 'bg-[#6AA6DA] text-[#000000]' : 'bg-[var(--surface-muted)] text-[var(--text-primary)]'"
                   >
                     {{ openStepIndex() === idx ? '−' : '+' }}
                   </span>
                 </button>
-                @if (openStepIndex() === idx) {
-                  <div class="px-4 pb-4 pt-1 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed border-t border-[var(--border-color)]/50">
-                    {{ st.desc }}
-                  </div>
-                }
+                <div
+                  class="px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-0 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed border-t sm:border-t-0 border-[var(--border-color)]/50"
+                  [ngClass]="openStepIndex() === idx ? 'block' : 'hidden sm:block'"
+                >
+                  {{ st.desc }}
+                </div>
               </div>
             }
           </div>
@@ -975,7 +989,7 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
           <div class="text-center">
             <a
               routerLink="/register"
-              class="inline-block px-8 py-3 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-sm font-bold shadow-sm transition"
+              class="inline-block px-8 py-3.5 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-sm sm:text-base font-bold shadow-sm transition"
             >
               ابدأ خطوتك الأولى الآن
             </a>
@@ -983,8 +997,8 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
         </div>
       </section>
 
-      <!-- ================= 3D. FAQ (#faq) — Compact Accordion ================= -->
-      <section id="faq" class="relative overflow-hidden py-12 sm:py-16 bg-[var(--surface-mist)]/25 border-t border-[var(--border-color)]/70">
+      <!-- ================= 3D. FAQ (#faq) — Accordion ================= -->
+      <section id="faq" class="relative overflow-hidden py-12 sm:py-20 lg:py-24 bg-[var(--surface-mist)]/25 border-t border-[var(--border-color)]/70">
         <!-- Isolated Decorative Icons -->
         <div
           class="pointer-events-none select-none absolute inset-x-0 top-8 bottom-8 z-0 overflow-hidden"
@@ -1047,9 +1061,9 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
         </div>
       </section>
 
-      <!-- ================= 4. PLANS & PRICING (#plans) — Compact Cards with Expandable Features ================= -->
+      <!-- ================= 4. PLANS & PRICING (#plans) — Full on Desktop, Collapsible Features on Mobile ================= -->
       @if (plans().length > 0) {
-        <section id="plans" class="relative overflow-hidden py-12 sm:py-16 bg-[var(--surface-mist)]/25 border-t border-[var(--border-color)]/70">
+        <section id="plans" class="relative overflow-hidden py-12 sm:py-20 lg:py-24 bg-[var(--surface-mist)]/25 border-t border-[var(--border-color)]/70">
           <!-- Isolated Decorative Icons (never touch top/bottom borders) -->
           <div
             class="pointer-events-none select-none absolute inset-x-0 top-8 bottom-8 z-0 overflow-hidden"
@@ -1143,22 +1157,23 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
                       <button
                         type="button"
                         (click)="togglePlanFeatures(plan.id)"
-                        class="w-full py-2 px-3 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)]/60 flex items-center justify-between text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition cursor-pointer"
+                        class="md:hidden w-full py-2 px-3 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)]/60 flex items-center justify-between text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition cursor-pointer"
                       >
                         <span>{{ isPlanExpanded(plan.id) ? 'إخفاء مميزات الباقة' : 'عرض مميزات الباقة (' + plan.features.length + ')' }}</span>
                         <span>{{ isPlanExpanded(plan.id) ? '−' : '+' }}</span>
                       </button>
 
-                      @if (isPlanExpanded(plan.id)) {
-                        <ul class="space-y-2 text-xs sm:text-sm text-[var(--text-secondary)] pt-1">
-                          @for (f of plan.features; track f) {
-                            <li class="flex items-start gap-2">
-                              <span class="font-bold" [ngClass]="session.theme() === 'dark' ? 'text-[#6AA6DA]' : 'text-[#2B6CA3]'">✓</span>
-                              <span>{{ f }}</span>
-                            </li>
-                          }
-                        </ul>
-                      }
+                      <ul
+                        class="space-y-2 text-xs md:text-sm text-[var(--text-secondary)] pt-1"
+                        [ngClass]="isPlanExpanded(plan.id) ? 'block' : 'hidden md:block'"
+                      >
+                        @for (f of plan.features; track f) {
+                          <li class="flex items-start gap-2">
+                            <span class="font-bold" [ngClass]="session.theme() === 'dark' ? 'text-[#6AA6DA]' : 'text-[#2B6CA3]'">✓</span>
+                            <span>{{ f }}</span>
+                          </li>
+                        }
+                      </ul>
                     }
                   </div>
 
