@@ -59,9 +59,148 @@ const FALLBACK_SERVICES: ServiceDefinition[] = [
   },
 ];
 
+interface VerticalFeatureDetail {
+  key: string;
+  labelAr: string;
+  titleAr: string;
+  summaryAr: string;
+  isAvailable: boolean;
+  highlights: Array<{ title: string; desc: string }>;
+}
+
+const VERTICAL_FEATURE_DETAILS: VerticalFeatureDetail[] = [
+  {
+    key: 'GeneralCashier',
+    labelAr: 'السوبر ماركت والكاشير',
+    titleAr: 'كل أدوات إدارة السوبر ماركت والمحلات العامة',
+    summaryAr: 'مصمم عشان الكاشير يخلص البيع بسرعة وصاحب المحل يتابع المخزون والأرباح والعملاء من غير أي تعقيد.',
+    isAvailable: true,
+    highlights: [
+      { title: 'بيع سريع بالباركود', desc: 'امسح الصنف أو ابحث عنه بالاسم وطلّع فاتورة عميلك في ثوانٍ مع طباعة منظمة.' },
+      { title: 'متابعة الكميات والنواقص', desc: 'اعرف الأصناف المتوفرة واللي قربت تخلص عشان تعيد الطلب قبل ما تقف المبيعات.' },
+      { title: 'حسابات العملاء والآجل', desc: 'سجّل مبيعات الآجل والدفعات والمتبقي لكل عميل بكشف واضح ومرتب.' },
+      { title: 'المشتريات والموردين', desc: 'تابع فواتير الشراء والمدفوعات للموردين وحركة البضاعة اللي داخلة المحل.' },
+      { title: 'إدارة المرتجعات بسهولة', desc: 'رجّع أي صنف أو فاتورة بوضوح مع تحديث فوري للكمية والحساب.' },
+      { title: 'تقارير يومية مفهومة', desc: 'اعرف مبيعات يومك والمبالغ المحصّلة والأكثر مبيعاً في شاشة واحدة واضحة.' },
+    ],
+  },
+  {
+    key: 'Perfumes',
+    labelAr: 'العطور والتجميل',
+    titleAr: 'تجربة مرتبة لمحلات العطور ومستحضرات التجميل',
+    summaryAr: 'تنظيم كامل للأحجام والماركات والتركيبات عشان تلاقي أي منتج وتبيعه بسهولة أمام العميل.',
+    isAvailable: false,
+    highlights: [
+      { title: 'أحجام وتركيبات مختلفة', desc: 'تابع كل حجم وسعر على حدة سواء عبوات جاهزة أو تركيبات حسب الطلب.' },
+      { title: 'تصنيف حسب الماركة', desc: 'رتّب منتجاتك بالعلامة التجارية والفئة عشان تسرّع البحث أثناء البيع.' },
+      { title: 'إدارة العبوات والهدايا', desc: 'اجمع أكثر من صنف في عرض أو باكدج هدية وسعّرها بخطوة واحدة.' },
+      { title: 'متابعة الأكثر طلباً', desc: 'اعرف أكتر الروائح والمنتجات اللي عملاءك بيطلبوها عشان تزوّد منها.' },
+      { title: 'حسابات الزبائن الدائمين', desc: 'سجّل بيانات عملائك وتفضيلاتهم ومشترياتهم السابقة بسهولة.' },
+      { title: 'عروض وتخفيضات موسمية', desc: 'اعمل خصومات واضحة للأعياد والمواسم وراقب تأثيرها على مبيعاتك.' },
+    ],
+  },
+  {
+    key: 'Apparel',
+    labelAr: 'الملابس والأحذية',
+    titleAr: 'إدارة المقاسات والألوان والموديلات بكل بساطة',
+    summaryAr: 'بدل اللخبطة بين المقاسات والألوان، تابع كل قطعة بدقة واستبدل بسرعة أمام العميل.',
+    isAvailable: false,
+    highlights: [
+      { title: 'المقاسات والألوان', desc: 'اعرف المتوفر من كل مقاس ولون داخل نفس الموديل في لحظة.' },
+      { title: 'تنظيم المواسم والموديلات', desc: 'افصل بين الكولكشن الصيفي والشتوي وتابع مبيعات كل موسم.' },
+      { title: 'استبدال واسترجاع سريع', desc: 'غيّر مقاس أو لون القطعة بكل سهولة مع ضبط تلقائي لرصيد المحل.' },
+      { title: 'باركود لكل قطعة', desc: 'اطبع وسعّر القطع بسرعة عشان الكاشير يشتغل بدقة بدون أخطاء.' },
+      { title: 'جرد مريح للمحل', desc: 'راجع رصيد المخزن والأرفف بسرعة واكتشف أي عجز فوراً.' },
+      { title: 'تقارير الموديلات الرابحة', desc: 'اعرف الموديلات اللي خلصت بسرعة واللي محتاجة عروض وتصفيات.' },
+    ],
+  },
+  {
+    key: 'Restaurant',
+    labelAr: 'المطاعم والكافيهات',
+    titleAr: 'انسيابية في استقبال الطلبات ومتابعة الشغل اليومي',
+    summaryAr: 'من الطلب على الكاشير أو الطاولة لحد التوصيل، كل طلب ماشي بوضوح وترتيب.',
+    isAvailable: false,
+    highlights: [
+      { title: 'صالة وتيك أواي ودليفري', desc: 'افصل بين طلبات الطاولات والطلبات الخارجية والتوصيل بكل سهولة.' },
+      { title: 'منيو واضح وسريع', desc: 'رتّب الأصناف والمشروبات والإضافات عشان الكاشير يسجّل الطلب في ثوانٍ.' },
+      { title: 'إيصالات مرتبة للمطبخ', desc: 'اطبع تفاصيل الطلب والملاحظات بوضوح عشان الطلب يطلع مظبوط.' },
+      { title: 'متابعة حساب الطاولة', desc: 'ضيف أصناف جديدة على الفاتورة المفتوحة واقفل الحساب وقت ما العميل يطلب.' },
+      { title: 'متابعة الخامات اليومية', desc: 'راقب استهلاك الأصناف الأساسية والنواقص عشان ما تعطلش في وقت الذروة.' },
+      { title: 'ملخص المبيعات والورديات', desc: 'تابع مبيعات كل وردية وأكثر الوجبات طلباً في تقرير يومي بسيط.' },
+    ],
+  },
+  {
+    key: 'Pharmacy',
+    labelAr: 'الصيدليات',
+    titleAr: 'دقة عالية في الصرف ومتابعة الصلاحية والنواقص',
+    summaryAr: 'ساعد الصيدلي يشتغل بسرعة وأمان مع متابعة واضحة للكميات وتواريخ الانتهاء.',
+    isAvailable: false,
+    highlights: [
+      { title: 'تنبيهات الصلاحية', desc: 'تابع تواريخ الانتهاء بدري عشان تتصرف في الأصناف قبل ما تنتهي.' },
+      { title: 'العلبة والشريط', desc: 'بيع بالعلبة أو بالوحدة الأصغر مع حساب دقيق للسعر والكمية المتبقية.' },
+      { title: 'متابعة النواقص اليومية', desc: 'اعرف الأدوية والمنتجات اللي قربت تخلص عشان تدرجها في طلبية المورد.' },
+      { title: 'سريع في البحث والصرف', desc: 'اوصل للصنف بالاسم أو الباركود وخلّص الفاتورة بدون انتظار للعميل.' },
+      { title: 'حسابات العملاء والشركات', desc: 'نظّم الحسابات الآجلة وسجّل المدفوعات بدقة وكشوف واضحة.' },
+      { title: 'فواتير واضحة ومرتبة', desc: 'اطبع فاتورة مفهومة فيها كل التفاصيل والسعر والكمية لكل صنف.' },
+    ],
+  },
+];
+
+const HOW_IT_WORKS_STEPS = [
+  {
+    num: '1',
+    title: 'أنشئ حسابك',
+    desc: 'سجّل اسمك ورقم تليفونك وكلمة المرور في أقل من دقيقة وبدون أي تعقيد.',
+    accent: 'cornflower' as const,
+  },
+  {
+    num: '2',
+    title: 'اختر مجالك',
+    desc: 'حدد نوع نشاطك التجاري من المجالات المتاحة عشان يتجهز لك النظام المناسب.',
+    accent: 'pear' as const,
+  },
+  {
+    num: '3',
+    title: 'اكتب اسم محلك',
+    desc: 'اسم الكاشير اللي هتكتبه هيظهر تلقائياً في النظام كله وعلى الفواتير والطباعة.',
+    accent: 'cornflower' as const,
+  },
+  {
+    num: '4',
+    title: 'اختار باقتك وابدأ',
+    desc: 'ابدأ بالتجربة المجانية فوراً، أو اختار باقة مدفوعة وارفع إيصال التحويل للتفعيل.',
+    accent: 'pear' as const,
+  },
+];
+
+const FAQ_ITEMS = [
+  {
+    q: 'هل أقدر أجرّب كاشير مجاناً قبل ما أدفع؟',
+    a: 'طبعاً! بعد إنشاء حسابك تقدر تختار الباقة التجريبية المجانية ويتفتح لك النظام فوراً عشان تتأكد إنه مناسب لشغلك.',
+  },
+  {
+    q: 'هل النظام مناسب للمحلات الصغيرة والمتوسطة؟',
+    a: 'نعم، كاشير مصمم بواجهة بسيطة وواضحة تشتغل بسهولة لمحل واحد أو أكتر من فرع، وتختار الباقة على قد حجم شغلك.',
+  },
+  {
+    q: 'إزاي بيتم تفعيل الباقات المدفوعة؟',
+    a: 'بتختار الباقة وطريقة الدفع المناسبة، وترفع صورة إيصال التحويل من داخل صفحة الباقات. فريق الإدارة بيراجع الطلب ويتم التفعيل وتظهر لك رسالة التأكيد مباشرة.',
+  },
+  {
+    q: 'هل اسم محلي هيظهر في الفواتير والنظام؟',
+    a: 'أكيد، أول ما تكتب اسم محلك أو الكاشير أثناء إنشاء الحساب، بيتغير في الواجهة والفواتير والطباعة تلقائياً، وتقدر تعدله بعدين من الإعدادات.',
+  },
+  {
+    q: 'إمتى هتتوفر المجالات التانية زي الملابس والصيدليات والمطاعم؟',
+    a: 'حالياً مجال السوبر ماركت والكاشير العام متاح وجاهز للعمل فوراً، وباقي المجالات بيتجهز لها نفس السهولة والتفاصيل الخاصة بكل نشاط وهتتضاف تباعاً.',
+  },
+];
+
 const FALLBACK_FOOTER_LINKS: FooterLink[] = [
   { label: 'من نحن', url: '#about' },
   { label: 'اختر مجالك', url: '#services' },
+  { label: 'مميزات كل مجال', url: '#features' },
+  { label: 'الأسئلة الشائعة', url: '#faq' },
   { label: 'الباقات والأسعار', url: '#plans' },
   { label: 'تسجيل الدخول', url: '/login' },
   { label: 'إنشاء حساب', url: '/register' },
@@ -112,7 +251,15 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
               class="pb-1 border-b-2 transition whitespace-nowrap"
               [ngClass]="activeSection() === 'services' ? 'font-bold text-[#000000] border-[#6AA6DA]' : 'font-medium text-[#3E4C59] border-transparent hover:text-[#000000]'"
             >
-              اختر مجالك
+              المجالات
+            </a>
+            <a
+              href="#features"
+              (click)="setActive('features')"
+              class="pb-1 border-b-2 transition whitespace-nowrap"
+              [ngClass]="activeSection() === 'features' ? 'font-bold text-[#000000] border-[#6AA6DA]' : 'font-medium text-[#3E4C59] border-transparent hover:text-[#000000]'"
+            >
+              المميزات
             </a>
             @if (plans().length > 0) {
               <a
@@ -439,6 +586,256 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
         </div>
       </section>
 
+      <!-- ================= 3B. DETAILED VERTICAL FEATURES (#features) — Own Sparkle/Layer/Check Icons ================= -->
+      <section id="features" class="relative overflow-hidden py-20 sm:py-24 bg-[var(--surface-mist)]/30 border-t border-[var(--border-color)]/70">
+        <!-- Isolated Decorative Icons -->
+        <div
+          class="pointer-events-none select-none absolute inset-x-0 top-8 bottom-8 z-0 overflow-hidden"
+          [ngClass]="session.theme() === 'dark' ? 'text-[#DBE3E9] opacity-[0.08]' : 'text-[#1E293B] opacity-[0.065]'"
+          aria-hidden="true"
+        >
+          <!-- Layers -->
+          <svg class="absolute top-[7%] right-[5%] w-10 h-10 -rotate-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M12 2l9 5-9 5-9-5 9-5z" /><path d="M3 12l9 5 9-5" /><path d="M3 17l9 5 9-5" />
+          </svg>
+          <!-- Check Circle -->
+          <svg class="absolute top-[8%] left-[6%] w-10 h-10 rotate-12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.5 2.5 4.5-5" />
+          </svg>
+          <!-- Star -->
+          <svg class="absolute top-[48%] right-[2%] w-9 h-9 rotate-12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9L12 3z" />
+          </svg>
+          <!-- Grid -->
+          <svg class="absolute top-[46%] left-[2.5%] w-10 h-10 -rotate-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          <!-- List -->
+          <svg class="absolute bottom-[7%] right-[13%] w-9 h-9 -rotate-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+          </svg>
+          <!-- Sliders -->
+          <svg class="absolute bottom-[7%] left-[13%] w-9 h-9 rotate-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" />
+          </svg>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
+          <div class="text-center max-w-2xl mx-auto space-y-3">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-[#E1E5AC] text-[#000000] text-xs font-bold">
+              تفاصيل كل مجال
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-bold">كل مجال له أدواته الخاصة بيه</h2>
+            <p class="text-sm sm:text-base text-[var(--text-secondary)]">
+              اضغط على أي مجال عشان تشوف أهم المميزات اللي بتساعدك تدير شغلك اليومي بسهولة ووضوح.
+            </p>
+          </div>
+
+          <!-- Interactive Vertical Tabs -->
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            @for (item of verticalDetails; track item.key) {
+              <button
+                type="button"
+                (click)="selectedFeatureKey.set(item.key)"
+                class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold border transition cursor-pointer flex items-center gap-2"
+                [ngClass]="
+                  selectedFeatureKey() === item.key
+                    ? 'bg-[#6AA6DA] border-[#6AA6DA] text-[#000000] shadow-sm'
+                    : 'bg-[var(--surface-card)]/90 border-[var(--border-strong)] text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'
+                "
+              >
+                <span>{{ item.labelAr }}</span>
+                @if (item.isAvailable) {
+                  <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+                }
+              </button>
+            }
+          </div>
+
+          <!-- Active Vertical Showcase -->
+          @if (activeFeatureDetail(); as detail) {
+            <div class="rounded-3xl border border-[var(--border-color)] bg-[var(--surface-card)]/94 backdrop-blur-[2px] p-6 sm:p-10 shadow-sm space-y-8">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-6">
+                <div class="space-y-2 max-w-2xl">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <span
+                      class="px-3 py-1 rounded-full text-xs font-bold"
+                      [ngClass]="detail.isAvailable ? 'bg-[#E1E5AC] text-[#000000]' : 'bg-[var(--surface-mist)] text-[var(--text-muted)]'"
+                    >
+                      {{ detail.isAvailable ? 'متاح الآن للعمل فوراً' : 'قيد التجهيز — قريباً' }}
+                    </span>
+                  </div>
+                  <h3 class="text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">{{ detail.titleAr }}</h3>
+                  <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">{{ detail.summaryAr }}</p>
+                </div>
+
+                <div class="shrink-0">
+                  @if (detail.isAvailable) {
+                    <button
+                      type="button"
+                      (click)="startWithService(detail.key)"
+                      class="px-7 py-3 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-sm font-bold shadow-sm transition cursor-pointer"
+                    >
+                      ابدأ بهذا المجال الآن
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      disabled
+                      class="px-7 py-3 rounded-full border border-[var(--border-color)] bg-[var(--surface-muted)] text-[var(--text-muted)] text-sm font-bold cursor-not-allowed"
+                    >
+                      سيتوفر قريباً
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                @for (h of detail.highlights; track h.title; let idx = $index) {
+                  <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-muted)]/60 p-5 space-y-2">
+                    <div
+                      class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-sm text-[#000000]"
+                      [ngClass]="idx % 2 === 0 ? 'bg-[#6AA6DA]' : 'bg-[#E1E5AC]'"
+                    >
+                      {{ idx + 1 }}
+                    </div>
+                    <h4 class="font-bold text-base text-[var(--text-primary)]">{{ h.title }}</h4>
+                    <p class="text-sm text-[var(--text-secondary)] leading-relaxed">{{ h.desc }}</p>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- ================= 3C. HOW IT WORKS (#how-it-works) — Own Steps/Compass Icons ================= -->
+      <section id="how-it-works" class="relative overflow-hidden py-20 sm:py-24 bg-[var(--app-bg)] border-t border-[var(--border-color)]/70">
+        <!-- Isolated Decorative Icons -->
+        <div
+          class="pointer-events-none select-none absolute inset-x-0 top-8 bottom-8 z-0 overflow-hidden"
+          [ngClass]="session.theme() === 'dark' ? 'text-[#6AA6DA] opacity-[0.10]' : 'text-[#2B6CA3] opacity-[0.07]'"
+          aria-hidden="true"
+        >
+          <!-- Compass -->
+          <svg class="absolute top-[8%] right-[5%] w-10 h-10 -rotate-12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" /><path d="M16 8l-2 6-6 2 2-6 6-2z" />
+          </svg>
+          <!-- Flag -->
+          <svg class="absolute top-[9%] left-[6%] w-10 h-10 rotate-12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M5 21V4h11l-2 4 2 4H5" />
+          </svg>
+          <!-- Rocket -->
+          <svg class="absolute bottom-[8%] right-[12%] w-9 h-9 rotate-12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M5 13l4 4M12 3c4 1 7 4 8 8l-5 5-4-4 1-9z" /><path d="M5 19l3-1-2-2-1 3z" />
+          </svg>
+          <!-- Check Badge -->
+          <svg class="absolute bottom-[8%] left-[12%] w-9 h-9 -rotate-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M12 3l2.4 2.4 3.4-.3.9 3.3L21 10.7l-1.5 3.1.9 3.3-3.3.9L15.4 21 12 19.6 8.6 21l-1.7-3-3.3-.9.9-3.3L3 10.7l2.3-2.3.9-3.3 3.4.3L12 3z" /><path d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
+          <div class="text-center max-w-2xl mx-auto space-y-3">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-[var(--surface-mist)]/85 text-[var(--text-primary)] text-xs font-bold">
+              خطوات البداية
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-bold">إزاي تبدأ مع كاشير في 4 خطوات بسيطة؟</h2>
+            <p class="text-sm sm:text-base text-[var(--text-secondary)]">
+              من غير خطوات معقدة أو وقت ضائع — جهّز محلك وابدأ البيع في دقائق.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            @for (st of howItWorks; track st.num) {
+              <div class="rounded-3xl border border-[var(--border-color)] bg-[var(--surface-card)]/94 backdrop-blur-[2px] p-6 space-y-4 shadow-sm">
+                <div
+                  class="w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-xl text-[#000000]"
+                  [ngClass]="st.accent === 'cornflower' ? 'bg-[#6AA6DA]' : 'bg-[#E1E5AC]'"
+                >
+                  {{ st.num }}
+                </div>
+                <h3 class="font-bold text-lg text-[var(--text-primary)]">{{ st.title }}</h3>
+                <p class="text-sm text-[var(--text-secondary)] leading-relaxed">{{ st.desc }}</p>
+              </div>
+            }
+          </div>
+
+          <div class="text-center">
+            <a
+              routerLink="/register"
+              class="inline-block px-8 py-3.5 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-sm sm:text-base font-bold shadow-sm transition"
+            >
+              ابدأ خطوتك الأولى الآن
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3D. FAQ (#faq) — Own Help/Chat Icons ================= -->
+      <section id="faq" class="relative overflow-hidden py-20 sm:py-24 bg-[var(--surface-mist)]/25 border-t border-[var(--border-color)]/70">
+        <!-- Isolated Decorative Icons -->
+        <div
+          class="pointer-events-none select-none absolute inset-x-0 top-8 bottom-8 z-0 overflow-hidden"
+          [ngClass]="session.theme() === 'dark' ? 'text-[#E1E5AC] opacity-[0.09]' : 'text-[#334155] opacity-[0.065]'"
+          aria-hidden="true"
+        >
+          <!-- Question Circle -->
+          <svg class="absolute top-[9%] right-[5%] w-10 h-10 -rotate-12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 014.8.9c0 1.6-2.3 2.1-2.3 3.6" /><path d="M12 17h.01" />
+          </svg>
+          <!-- Chat Bubble -->
+          <svg class="absolute top-[10%] left-[6%] w-10 h-10 rotate-12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.8A8 8 0 1121 12z" />
+          </svg>
+          <!-- Lightbulb -->
+          <svg class="absolute bottom-[8%] right-[8%] w-9 h-9 rotate-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5V16h8v-2.5A6 6 0 0012 3z" />
+          </svg>
+          <!-- Book / Guide -->
+          <svg class="absolute bottom-[8%] left-[8%] w-9 h-9 -rotate-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M4 5a2 2 0 012-2h6v17H6a2 2 0 01-2-2V5zM20 5a2 2 0 00-2-2h-6v17h6a2 2 0 002-2V5z" />
+          </svg>
+        </div>
+
+        <div class="relative z-10 max-w-4xl mx-auto px-5 sm:px-8 space-y-10">
+          <div class="text-center space-y-3">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-[var(--surface-mist)]/85 text-[var(--text-primary)] text-xs font-bold">
+              الأسئلة الشائعة
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-bold">أسئلة بتدور في بالك؟</h2>
+            <p class="text-sm sm:text-base text-[var(--text-secondary)]">
+              إجابات سريعة وواضحة على أكتر الأسئلة اللي بيسألها أصحاب المحلات قبل ما يبدأوا.
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            @for (item of faqItems; track item.q; let idx = $index) {
+              <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-card)]/94 backdrop-blur-[2px] overflow-hidden shadow-sm">
+                <button
+                  type="button"
+                  (click)="toggleFaq(idx)"
+                  class="w-full px-6 py-4 flex items-center justify-between gap-4 text-right font-bold text-base text-[var(--text-primary)] hover:bg-[var(--surface-muted)]/50 transition cursor-pointer"
+                >
+                  <span>{{ item.q }}</span>
+                  <span
+                    class="w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-sm font-extrabold transition"
+                    [ngClass]="openFaqIndex() === idx ? 'bg-[#6AA6DA] text-[#000000]' : 'bg-[var(--surface-muted)] text-[var(--text-primary)]'"
+                  >
+                    {{ openFaqIndex() === idx ? '−' : '+' }}
+                  </span>
+                </button>
+                @if (openFaqIndex() === idx) {
+                  <div class="px-6 pb-5 pt-1 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed border-t border-[var(--border-color)]/60">
+                    {{ item.a }}
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+
       <!-- ================= 4. PLANS & PRICING (#plans) — Own Money/Wallet/Growth Icons ================= -->
       @if (plans().length > 0) {
         <section id="plans" class="relative overflow-hidden py-20 sm:py-24 bg-[var(--surface-mist)]/25 border-t border-[var(--border-color)]/70">
@@ -627,7 +1024,22 @@ export class HomePageComponent implements OnInit {
   readonly services = signal<ServiceDefinition[]>(FALLBACK_SERVICES);
   readonly plans = signal<SubscriptionPlan[]>([]);
   readonly isScrolled = signal(false);
-  readonly activeSection = signal<'hero' | 'about' | 'services' | 'plans' | 'footer'>('hero');
+  readonly activeSection = signal<'hero' | 'about' | 'services' | 'features' | 'how-it-works' | 'faq' | 'plans' | 'footer'>('hero');
+
+  readonly verticalDetails = VERTICAL_FEATURE_DETAILS;
+  readonly howItWorks = HOW_IT_WORKS_STEPS;
+  readonly faqItems = FAQ_ITEMS;
+
+  readonly selectedFeatureKey = signal<string>('GeneralCashier');
+  readonly openFaqIndex = signal<number | null>(0);
+
+  activeFeatureDetail(): VerticalFeatureDetail | undefined {
+    return this.verticalDetails.find((v) => v.key === this.selectedFeatureKey()) ?? this.verticalDetails[0];
+  }
+
+  toggleFaq(idx: number): void {
+    this.openFaqIndex.set(this.openFaqIndex() === idx ? null : idx);
+  }
 
   readonly siteSettings = signal<GeneralSettings>({
     platformName: 'كاشير',
@@ -655,7 +1067,16 @@ export class HomePageComponent implements OnInit {
     this.isScrolled.set(y > 40);
 
     const probe = y + 180;
-    const ids: Array<'footer' | 'plans' | 'services' | 'about' | 'hero'> = ['footer', 'plans', 'services', 'about', 'hero'];
+    const ids: Array<'footer' | 'plans' | 'faq' | 'how-it-works' | 'features' | 'services' | 'about' | 'hero'> = [
+      'footer',
+      'plans',
+      'faq',
+      'how-it-works',
+      'features',
+      'services',
+      'about',
+      'hero',
+    ];
     for (const id of ids) {
       const el = document.getElementById(id);
       if (el && el.offsetTop <= probe) {
@@ -665,7 +1086,7 @@ export class HomePageComponent implements OnInit {
     }
   }
 
-  setActive(section: 'hero' | 'about' | 'services' | 'plans' | 'footer'): void {
+  setActive(section: 'hero' | 'about' | 'services' | 'features' | 'how-it-works' | 'faq' | 'plans' | 'footer'): void {
     this.activeSection.set(section);
   }
 
