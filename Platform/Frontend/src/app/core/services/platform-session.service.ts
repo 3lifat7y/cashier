@@ -120,7 +120,7 @@ export class PlatformSessionService {
     document.documentElement.classList.add(next);
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', next === 'dark' ? '#000000' : '#FBFBF8');
+      meta.setAttribute('content', next === 'dark' ? '#121820' : '#FBFBF8');
     }
     try {
       localStorage.setItem(THEME_KEY, next);
@@ -131,8 +131,8 @@ export class PlatformSessionService {
 
   applyDocumentTitle(storeName?: string | null): void {
     document.title = storeName?.trim()
-      ? `${storeName.trim()} | cashier`
-      : 'cashier — منصة إدارة الأنشطة التجارية';
+      ? `${storeName.trim()} | كاشير`
+      : 'كاشير — منصة إدارة الأنشطة التجارية';
   }
 
   private loadSession(): AuthResponse | null {

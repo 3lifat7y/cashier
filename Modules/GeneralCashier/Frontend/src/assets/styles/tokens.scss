@@ -112,26 +112,26 @@
 }
 
 [data-theme="dark"] {
-  --app-background: #000000;
-  --surface-primary: #0E1318;
-  --surface-header: #0A0E12;
-  --surface-secondary: #171F26;
-  --surface-muted: #1F2A33;
-  --surface-hover: #23303B;
-  --surface-card: #0E1318;
-  --surface-overlay: #12181E;
+  --app-background: #121820;
+  --surface-primary: #1A222D;
+  --surface-header: #151C25;
+  --surface-secondary: #222D3B;
+  --surface-muted: #222D3B;
+  --surface-hover: #2E3D50;
+  --surface-card: #1A222D;
+  --surface-overlay: #1E2734;
 
-  --sidebar-bg: #0A0E12;
-  --sidebar-header: #070A0D;
+  --sidebar-bg: #151C25;
+  --sidebar-header: #10161D;
 
   --text-primary: #FBFBF8;
   --text-secondary: #DBE3E9;
-  --text-muted: #99AAB8;
-  --text-disabled: #5E6E7C;
+  --text-muted: #A4B4C4;
+  --text-disabled: #6B7D8F;
 
-  --border-default: #2B3945;
-  --border-strong: #3E5263;
-  --border-subtle: rgba(219, 227, 233, 0.14);
+  --border-default: #324152;
+  --border-strong: #45586E;
+  --border-subtle: rgba(219, 227, 233, 0.16);
 
   --accent-cornflower: #6AA6DA;
   --accent-cornflower-hover: #83B8E5;
@@ -141,16 +141,16 @@
   --accent-gold: #6AA6DA;
   --accent-gold-hover: #83B8E5;
   --accent-gold-soft: rgba(106, 166, 218, 0.18);
-  --accent-plum: #171F26;
+  --accent-plum: #222D3B;
   --btn-text: #000000;
 
-  --input-bg: #171F26;
-  --input-border: #2B3945;
+  --input-bg: #1D2632;
+  --input-border: #324152;
   --input-text: #FBFBF8;
-  --input-placeholder: #7C8D9C;
+  --input-placeholder: #8A9BAE;
 
-  --card-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
-  --overlay-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+  --card-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  --overlay-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 
   --status-success: #4ADE80;
   --status-success-bg: rgba(74, 222, 128, 0.14);
@@ -192,19 +192,19 @@
   --btn-warning-hover: #EAEEBF;
   --btn-warning-text: #000000;
 
-  --btn-secondary-bg: #171F26;
-  --btn-secondary-hover: #23303B;
+  --btn-secondary-bg: #222D3B;
+  --btn-secondary-hover: #2E3D50;
   --btn-secondary-text: #FBFBF8;
-  --btn-secondary-border: #2B3945;
+  --btn-secondary-border: #324152;
 
   --btn-print-bg: #DBE3E9;
   --btn-print-hover: #FBFBF8;
   --btn-print-text: #000000;
 
-  --color-deep-plum: #000000;
-  --color-dark-purple: #0E1318;
-  --color-muted-purple: #171F26;
-  --color-purple-border: #2B3945;
+  --color-deep-plum: #121820;
+  --color-dark-purple: #1A222D;
+  --color-muted-purple: #222D3B;
+  --color-purple-border: #324152;
   --color-golden-yellow: #6AA6DA;
   --color-warm-gold: #E1E5AC;
   --color-off-white: #FBFBF8;

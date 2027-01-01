@@ -28,17 +28,17 @@
 }
 
 [data-theme="dark"] {
-  /* Dark Mode Derived Strictly From Black #000000 + Cornflower #6AA6DA + Pear #E1E5AC + Mist #DBE3E9 + Canvas #FBFBF8 */
-  --app-bg: #000000;
-  --surface-card: #0E1318;
-  --surface-muted: #171F26;
-  --surface-mist: #1F2A33;
-  --surface-hover: #23303B;
-  --border-color: #2B3945;
-  --border-strong: #3E5263;
+  /* Softened Dark Mode — Deep Charcoal-Slate + Cornflower #6AA6DA + Pear #E1E5AC + Mist #DBE3E9 + Canvas #FBFBF8 */
+  --app-bg: #121820;
+  --surface-card: #1A222D;
+  --surface-muted: #222D3B;
+  --surface-mist: #283546;
+  --surface-hover: #2E3D50;
+  --border-color: #324152;
+  --border-strong: #45586E;
   --text-primary: #FBFBF8;
   --text-secondary: #DBE3E9;
-  --text-muted: #99AAB8;
+  --text-muted: #A4B4C4;
   --accent: #6AA6DA;
   --accent-hover: #83B8E5;
   --accent-text: #000000;
@@ -52,6 +52,14 @@
 
 * {
   box-sizing: border-box;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE / legacy Edge */
+}
+
+*::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge, Opera */
+  width: 0;
+  height: 0;
 }
 
 html, body {
@@ -62,6 +70,29 @@ html, body {
   color: var(--text-primary);
   min-height: 100%;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle Aesthetic Cashier / Business / Money Icon Pattern Backdrop */
+.cashier-pattern-backdrop {
+  position: relative;
+  overflow: hidden;
+}
+
+.cashier-pattern-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-repeat: repeat;
+  background-size: 260px 260px;
+  opacity: 0.065;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260' fill='none' stroke='%231E293B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3C!-- Receipt --%3E%3Cg transform='translate(20,22) rotate(-8)'%3E%3Cpath d='M4 2h16v20l-3-2-3 2-2-2-2 2-3-2-3 2V2z'/%3E%3Cpath d='M8 7h8M8 11h8M8 15h5'/%3E%3C/g%3E%3C!-- Coin --%3E%3Cg transform='translate(105,30) rotate(10)'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v10M9.5 9.5c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 1.8-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2'/%3E%3C/g%3E%3C!-- Barcode --%3E%3Cg transform='translate(192,24) rotate(-6)'%3E%3Cpath d='M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14'/%3E%3C/g%3E%3C!-- Shopping Cart --%3E%3Cg transform='translate(62,102) rotate(5)'%3E%3Cpath d='M3 4h2l2.4 10.2a2 2 0 002 1.6h8.2a2 2 0 002-1.6L21 7H6'/%3E%3Ccircle cx='9' cy='20' r='1.5'/%3E%3Ccircle cx='18' cy='20' r='1.5'/%3E%3C/g%3E%3C!-- Chart Up --%3E%3Cg transform='translate(160,96) rotate(-7)'%3E%3Cpath d='M3 18l5-5 4 4 7-8'/%3E%3Cpath d='M14 9h5v5'/%3E%3Cpath d='M3 21h18'/%3E%3C/g%3E%3C!-- Wallet --%3E%3Cg transform='translate(18,176) rotate(8)'%3E%3Crect x='2' y='5' width='20' height='14' rx='3'/%3E%3Cpath d='M16 12h6'/%3E%3Ccircle cx='16' cy='12' r='1'/%3E%3C/g%3E%3C!-- Percent Tag --%3E%3Cg transform='translate(110,182) rotate(-10)'%3E%3Cpath d='M20 12l-8 8a2 2 0 01-2.8 0L3 13.8V4h9.8L20 11.2a1 1 0 010 .8z'/%3E%3Ccircle cx='8' cy='9' r='1.2'/%3E%3C/g%3E%3C!-- Calculator / POS --%3E%3Cg transform='translate(202,168) rotate(9)'%3E%3Crect x='4' y='2' width='16' height='20' rx='2.5'/%3E%3Crect x='7' y='5' width='10' height='4' rx='1'/%3E%3Cpath d='M8 13h2M14 13h2M8 17h2M14 17h2'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+[data-theme="dark"] .cashier-pattern-backdrop::before {
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260' fill='none' stroke='%23DBE3E9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3C!-- Receipt --%3E%3Cg transform='translate(20,22) rotate(-8)'%3E%3Cpath d='M4 2h16v20l-3-2-3 2-2-2-2 2-3-2-3 2V2z'/%3E%3Cpath d='M8 7h8M8 11h8M8 15h5'/%3E%3C/g%3E%3C!-- Coin --%3E%3Cg transform='translate(105,30) rotate(10)'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v10M9.5 9.5c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 1.8-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2'/%3E%3C/g%3E%3C!-- Barcode --%3E%3Cg transform='translate(192,24) rotate(-6)'%3E%3Cpath d='M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14'/%3E%3C/g%3E%3C!-- Shopping Cart --%3E%3Cg transform='translate(62,102) rotate(5)'%3E%3Cpath d='M3 4h2l2.4 10.2a2 2 0 002 1.6h8.2a2 2 0 002-1.6L21 7H6'/%3E%3Ccircle cx='9' cy='20' r='1.5'/%3E%3Ccircle cx='18' cy='20' r='1.5'/%3E%3C/g%3E%3C!-- Chart Up --%3E%3Cg transform='translate(160,96) rotate(-7)'%3E%3Cpath d='M3 18l5-5 4 4 7-8'/%3E%3Cpath d='M14 9h5v5'/%3E%3Cpath d='M3 21h18'/%3E%3C/g%3E%3C!-- Wallet --%3E%3Cg transform='translate(18,176) rotate(8)'%3E%3Crect x='2' y='5' width='20' height='14' rx='3'/%3E%3Cpath d='M16 12h6'/%3E%3Ccircle cx='16' cy='12' r='1'/%3E%3C/g%3E%3C!-- Percent Tag --%3E%3Cg transform='translate(110,182) rotate(-10)'%3E%3Cpath d='M20 12l-8 8a2 2 0 01-2.8 0L3 13.8V4h9.8L20 11.2a1 1 0 010 .8z'/%3E%3Ccircle cx='8' cy='9' r='1.2'/%3E%3C/g%3E%3C!-- Calculator / POS --%3E%3Cg transform='translate(202,168) rotate(9)'%3E%3Crect x='4' y='2' width='16' height='20' rx='2.5'/%3E%3Crect x='7' y='5' width='10' height='4' rx='1'/%3E%3Cpath d='M8 13h2M14 13h2M8 17h2M14 17h2'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 /* ========================================================================= */

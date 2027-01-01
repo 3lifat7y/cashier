@@ -60,8 +60,8 @@ const FALLBACK_SERVICES: ServiceDefinition[] = [
 ];
 
 const FALLBACK_FOOTER_LINKS: FooterLink[] = [
-  { label: 'اختر مجالك', url: '#services' },
   { label: 'من نحن', url: '#about' },
+  { label: 'اختر مجالك', url: '#services' },
   { label: 'الباقات والأسعار', url: '#plans' },
   { label: 'تسجيل الدخول', url: '/login' },
   { label: 'إنشاء حساب', url: '/register' },
@@ -83,10 +83,10 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
         "
       >
         <div class="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4">
-          <!-- Brand Wordmark Only (Arabic "كاشير", No Logo Box) -->
+          <!-- Brand Wordmark Only (Larger Arabic "كاشير", No Logo Box) -->
           <a
             routerLink="/"
-            class="text-2xl sm:text-3xl font-black tracking-tight select-none"
+            class="text-4xl sm:text-5xl font-extrabold leading-none select-none"
             [ngClass]="isScrolled() ? 'text-[var(--text-primary)]' : 'text-[#FBFBF8] drop-shadow-sm'"
           >
             {{ siteSettings().platformName || 'كاشير' }}
@@ -206,209 +206,212 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
         </div>
       </section>
 
-      <!-- ================= 2. CHOOSE YOUR BUSINESS (#services) ================= -->
-      <section id="services" class="py-20 sm:py-24 bg-[var(--app-bg)]">
-        <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
-          <div class="text-center max-w-2xl mx-auto space-y-3">
-            <span class="inline-block px-3.5 py-1 rounded-full bg-[var(--surface-mist)] text-[var(--text-primary)] text-xs font-bold">
-              مجالات العمل
-            </span>
-            <h2 class="text-3xl sm:text-4xl font-bold">اختر مجالك وابدأ فوراً</h2>
-            <p class="text-sm sm:text-base text-[var(--text-secondary)]">
-              نظام كاشير جاهز لخدمة محلك اليوم، ومجالات جديدة تُضاف تباعاً لتناسب كل نوع تجارة.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            @for (service of services(); track service.key) {
-              <div
-                class="rounded-3xl border p-6 flex flex-col justify-between gap-5"
-                [ngClass]="
-                  service.isAvailable
-                    ? 'bg-[var(--surface-card)] border-2 border-[#6AA6DA] shadow-sm'
-                    : 'bg-[var(--surface-card)] border-[var(--border-color)]'
-                "
-              >
-                <div class="space-y-3">
-                  <div class="flex items-start justify-between gap-3">
-                    <h3 class="font-bold text-lg text-[var(--text-primary)]">{{ service.nameAr }}</h3>
-                    <span
-                      class="shrink-0 px-3 py-1 rounded-full text-xs font-bold"
-                      [ngClass]="
-                        service.isAvailable
-                          ? 'bg-[#E1E5AC] text-[#000000]'
-                          : 'bg-[var(--surface-mist)] text-[var(--text-muted)]'
-                      "
-                    >
-                      {{ service.isAvailable ? 'متاح الآن' : 'قريباً' }}
-                    </span>
-                  </div>
-                  <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
-                    {{ service.descriptionAr }}
-                  </p>
-                </div>
-
-                @if (service.isAvailable) {
-                  <button
-                    type="button"
-                    (click)="startWithService(service.key)"
-                    class="w-full py-3 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-sm font-bold cursor-pointer"
-                  >
-                    اختر وابدأ الآن
-                  </button>
-                } @else {
-                  <button
-                    type="button"
-                    disabled
-                    class="w-full py-3 rounded-full border border-[var(--border-color)] bg-[var(--surface-muted)] text-[var(--text-muted)] text-sm font-medium cursor-not-allowed"
-                  >
-                    سيتوفر قريباً
-                  </button>
-                }
+      <!-- ================= TRANSLUCENT SECTIONS WITH CASHIER / MONEY / BUSINESS BACKGROUND ICONS ================= -->
+      <div class="cashier-pattern-backdrop bg-[var(--app-bg)]">
+        <!-- ================= 2. ABOUT US & WHAT WE DO (#about) ================= -->
+        <section id="about" class="relative z-10 py-20 sm:py-24 bg-[var(--surface-mist)]/30 border-b border-[var(--border-color)]/70">
+          <div class="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-5 space-y-5">
+              <span class="inline-block px-3.5 py-1 rounded-full bg-[#E1E5AC] text-[#000000] text-xs font-bold">
+                إحنا مين وبنعمل إيه
+              </span>
+              <h2 class="text-3xl sm:text-4xl font-bold leading-snug text-[var(--text-primary)]">
+                {{ siteSettings().aboutTitleAr || 'من نحن؟ ولماذا يختارنا أصحاب المحلات؟' }}
+              </h2>
+              <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-loose">
+                {{ siteSettings().aboutBodyAr }}
+              </p>
+              <div class="pt-2">
+                <a
+                  routerLink="/register"
+                  class="inline-block px-7 py-3 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-sm font-bold shadow-sm transition"
+                >
+                  جرّب كاشير بنفسك
+                </a>
               </div>
-            }
-          </div>
-        </div>
-      </section>
+            </div>
 
-      <!-- ================= 3. ABOUT US & WHAT WE DO (#about) ================= -->
-      <section id="about" class="py-20 sm:py-24 bg-[var(--surface-mist)]/55 border-y border-[var(--border-color)]">
-        <div class="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div class="lg:col-span-5 space-y-5">
-            <span class="inline-block px-3.5 py-1 rounded-full bg-[#E1E5AC] text-[#000000] text-xs font-bold">
-              إحنا مين وبنعمل إيه
-            </span>
-            <h2 class="text-3xl sm:text-4xl font-bold leading-snug text-[var(--text-primary)]">
-              {{ siteSettings().aboutTitleAr || 'من نحن؟ ولماذا يختارنا أصحاب المحلات؟' }}
-            </h2>
-            <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-loose">
-              {{ siteSettings().aboutBodyAr }}
-            </p>
-            <div class="pt-2">
-              <a
-                routerLink="/register"
-                class="inline-block px-7 py-3 rounded-full bg-[#000000] text-[#FBFBF8] text-sm font-bold hover:opacity-90"
-              >
-                جرّب كاشير بنفسك
-              </a>
-            </div>
-          </div>
-
-          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="rounded-3xl bg-[var(--surface-card)] border border-[var(--border-color)] p-6 space-y-2">
-              <div class="w-11 h-11 rounded-2xl bg-[#6AA6DA] text-[#000000] flex items-center justify-center font-black text-lg">1</div>
-              <h3 class="font-bold text-base">بيع وفواتير سريعة</h3>
-              <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
-                طلّع فاتورة عميلك في ثوانٍ بالباركود أو البحث المباشر واطبعها بشكل مرتب وواضح.
-              </p>
-            </div>
-            <div class="rounded-3xl bg-[var(--surface-card)] border border-[var(--border-color)] p-6 space-y-2">
-              <div class="w-11 h-11 rounded-2xl bg-[#E1E5AC] text-[#000000] flex items-center justify-center font-black text-lg">2</div>
-              <h3 class="font-bold text-base">متابعة المخزون لحظة بلحظة</h3>
-              <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
-                اعرف الكميات المتوفرة والأصناف اللي قربت تخلص أول بأول علشان شغلك ما يوقفش.
-              </p>
-            </div>
-            <div class="rounded-3xl bg-[var(--surface-card)] border border-[var(--border-color)] p-6 space-y-2">
-              <div class="w-11 h-11 rounded-2xl bg-[#E1E5AC] text-[#000000] flex items-center justify-center font-black text-lg">3</div>
-              <h3 class="font-bold text-base">حسابات العملاء والموردين</h3>
-              <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
-                سجّل المبيعات الآجلة والدفعات والمشتريات والمرتجعات بدقة من غير دفاتر ورقية.
-              </p>
-            </div>
-            <div class="rounded-3xl bg-[var(--surface-card)] border border-[var(--border-color)] p-6 space-y-2">
-              <div class="w-11 h-11 rounded-2xl bg-[#6AA6DA] text-[#000000] flex items-center justify-center font-black text-lg">4</div>
-              <h3 class="font-bold text-base">تقارير يومية واضحة</h3>
-              <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
-                تابع مبيعات يومك والمدفوع والمستحق في شاشة واحدة بسيطة تساعدك تاخد قرارات صح.
-              </p>
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="rounded-3xl bg-[var(--surface-card)]/90 backdrop-blur-[2px] border border-[var(--border-color)] p-6 space-y-2 shadow-sm">
+                <div class="w-11 h-11 rounded-2xl bg-[#6AA6DA] text-[#000000] flex items-center justify-center font-extrabold text-lg">1</div>
+                <h3 class="font-bold text-base">بيع وفواتير سريعة</h3>
+                <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+                  طلّع فاتورة عميلك في ثوانٍ بالباركود أو البحث المباشر واطبعها بشكل مرتب وواضح.
+                </p>
+              </div>
+              <div class="rounded-3xl bg-[var(--surface-card)]/90 backdrop-blur-[2px] border border-[var(--border-color)] p-6 space-y-2 shadow-sm">
+                <div class="w-11 h-11 rounded-2xl bg-[#E1E5AC] text-[#000000] flex items-center justify-center font-extrabold text-lg">2</div>
+                <h3 class="font-bold text-base">متابعة المخزون لحظة بلحظة</h3>
+                <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+                  اعرف الكميات المتوفرة والأصناف اللي قربت تخلص أول بأول علشان شغلك ما يوقفش.
+                </p>
+              </div>
+              <div class="rounded-3xl bg-[var(--surface-card)]/90 backdrop-blur-[2px] border border-[var(--border-color)] p-6 space-y-2 shadow-sm">
+                <div class="w-11 h-11 rounded-2xl bg-[#E1E5AC] text-[#000000] flex items-center justify-center font-extrabold text-lg">3</div>
+                <h3 class="font-bold text-base">حسابات العملاء والموردين</h3>
+                <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+                  سجّل المبيعات الآجلة والدفعات والمشتريات والمرتجعات بدقة من غير دفاتر ورقية.
+                </p>
+              </div>
+              <div class="rounded-3xl bg-[var(--surface-card)]/90 backdrop-blur-[2px] border border-[var(--border-color)] p-6 space-y-2 shadow-sm">
+                <div class="w-11 h-11 rounded-2xl bg-[#6AA6DA] text-[#000000] flex items-center justify-center font-extrabold text-lg">4</div>
+                <h3 class="font-bold text-base">تقارير يومية واضحة</h3>
+                <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+                  تابع مبيعات يومك والمدفوع والمستحق في شاشة واحدة بسيطة تساعدك تاخد قرارات صح.
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- ================= 4. PLANS & PRICING (#plans) ================= -->
-      @if (plans().length > 0) {
-        <section id="plans" class="py-20 sm:py-24 bg-[var(--app-bg)]">
+        <!-- ================= 3. CHOOSE YOUR BUSINESS (#services) ================= -->
+        <section id="services" class="relative z-10 py-20 sm:py-24 bg-transparent">
           <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
             <div class="text-center max-w-2xl mx-auto space-y-3">
-              <span class="inline-block px-3.5 py-1 rounded-full bg-[var(--surface-mist)] text-[var(--text-primary)] text-xs font-bold">
-                الباقات والاشتراكات
+              <span class="inline-block px-3.5 py-1 rounded-full bg-[var(--surface-mist)]/85 text-[var(--text-primary)] text-xs font-bold">
+                مجالات العمل
               </span>
-              <h2 class="text-3xl sm:text-4xl font-bold">باقات مرنة تناسب حجم محلك</h2>
+              <h2 class="text-3xl sm:text-4xl font-bold">اختر مجالك وابدأ فوراً</h2>
               <p class="text-sm sm:text-base text-[var(--text-secondary)]">
-                ابدأ بالتجربة المجانية، واختار الباقة الأنسب لما شغلك يكبر.
+                نظام كاشير جاهز لخدمة محلك اليوم، ومجالات جديدة تُضاف تباعاً لتناسب كل نوع تجارة.
               </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-              @for (plan of plans(); track plan.id) {
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              @for (service of services(); track service.key) {
                 <div
-                  class="rounded-3xl border p-7 flex flex-col justify-between gap-6 bg-[var(--surface-card)]"
-                  [ngClass]="plan.allowOfflineSync ? 'border-2 border-[#6AA6DA] shadow-md' : 'border-[var(--border-color)]'"
+                  class="rounded-3xl border p-6 flex flex-col justify-between gap-5 backdrop-blur-[2px]"
+                  [ngClass]="
+                    service.isAvailable
+                      ? 'bg-[var(--surface-card)]/92 border-2 border-[#6AA6DA] shadow-sm'
+                      : 'bg-[var(--surface-card)]/86 border-[var(--border-color)]'
+                  "
                 >
-                  <div class="space-y-4">
-                    <div class="flex items-center justify-between gap-2">
-                      <h3 class="font-bold text-xl">{{ plan.nameAr }}</h3>
-                      @if (plan.isTrialPlan) {
-                        <span class="px-3 py-1 rounded-full bg-[#E1E5AC] text-[#000000] text-xs font-bold">
-                          مجانية
-                        </span>
-                      } @else if (plan.allowOfflineSync) {
-                        <span class="px-3 py-1 rounded-full bg-[#6AA6DA] text-[#000000] text-xs font-bold">
-                          الأكثر طلباً
-                        </span>
-                      }
-                    </div>
-
-                    <div>
-                      <span class="text-4xl font-black">
-                        {{ plan.price === 0 ? 'مجاناً' : (plan.price | number:'1.0-2') }}
+                  <div class="space-y-3">
+                    <div class="flex items-start justify-between gap-3">
+                      <h3 class="font-bold text-lg text-[var(--text-primary)]">{{ service.nameAr }}</h3>
+                      <span
+                        class="shrink-0 px-3 py-1 rounded-full text-xs font-bold"
+                        [ngClass]="
+                          service.isAvailable
+                            ? 'bg-[#E1E5AC] text-[#000000]'
+                            : 'bg-[var(--surface-mist)] text-[var(--text-muted)]'
+                        "
+                      >
+                        {{ service.isAvailable ? 'متاح الآن' : 'قريباً' }}
                       </span>
-                      @if (plan.price > 0) {
-                        <span class="text-sm font-bold mr-1">{{ plan.currency }}</span>
-                      }
-                      <div class="text-xs text-[var(--text-muted)] mt-1">لمدة {{ plan.durationDays }} يوم</div>
                     </div>
-
-                    <p class="text-sm text-[var(--text-secondary)] leading-relaxed">{{ plan.descriptionAr }}</p>
-
-                    <div class="grid grid-cols-3 gap-2 text-center text-xs">
-                      <div class="rounded-xl bg-[var(--surface-muted)] p-2">فروع<div class="font-bold text-sm mt-0.5">{{ plan.maxBranches }}</div></div>
-                      <div class="rounded-xl bg-[var(--surface-muted)] p-2">مستخدمين<div class="font-bold text-sm mt-0.5">{{ plan.maxUsers }}</div></div>
-                      <div class="rounded-xl bg-[var(--surface-muted)] p-2">أجهزة<div class="font-bold text-sm mt-0.5">{{ plan.maxDevices }}</div></div>
-                    </div>
-
-                    <ul class="space-y-2 text-sm text-[var(--text-secondary)] pt-1">
-                      @for (f of plan.features; track f) {
-                        <li class="flex items-start gap-2">
-                          <span class="text-[#2B6CA3] font-bold">✓</span>
-                          <span>{{ f }}</span>
-                        </li>
-                      }
-                    </ul>
+                    <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+                      {{ service.descriptionAr }}
+                    </p>
                   </div>
 
-                  <a
-                    routerLink="/register"
-                    class="w-full text-center py-3 rounded-full text-sm font-bold transition"
-                    [ngClass]="
-                      plan.isTrialPlan
-                        ? 'bg-[#E1E5AC] text-[#000000] hover:opacity-90'
-                        : 'bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000]'
-                    "
-                  >
-                    {{ plan.isTrialPlan ? 'ابدأ تجربتك المجانية' : 'اشترك الآن' }}
-                  </a>
+                  @if (service.isAvailable) {
+                    <button
+                      type="button"
+                      (click)="startWithService(service.key)"
+                      class="w-full py-3 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-sm font-bold cursor-pointer"
+                    >
+                      اختر وابدأ الآن
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      disabled
+                      class="w-full py-3 rounded-full border border-[var(--border-color)] bg-[var(--surface-muted)] text-[var(--text-muted)] text-sm font-medium cursor-not-allowed"
+                    >
+                      سيتوفر قريباً
+                    </button>
+                  }
                 </div>
               }
             </div>
           </div>
         </section>
-      }
+
+        <!-- ================= 4. PLANS & PRICING (#plans) ================= -->
+        @if (plans().length > 0) {
+          <section id="plans" class="relative z-10 py-20 sm:py-24 bg-[var(--surface-mist)]/25 border-t border-[var(--border-color)]/70">
+            <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
+              <div class="text-center max-w-2xl mx-auto space-y-3">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-[var(--surface-mist)]/85 text-[var(--text-primary)] text-xs font-bold">
+                  الباقات والاشتراكات
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-bold">باقات مرنة تناسب حجم محلك</h2>
+                <p class="text-sm sm:text-base text-[var(--text-secondary)]">
+                  ابدأ بالتجربة المجانية، واختار الباقة الأنسب لما شغلك يكبر.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+                @for (plan of plans(); track plan.id) {
+                  <div
+                    class="rounded-3xl border p-7 flex flex-col justify-between gap-6 bg-[var(--surface-card)]/92 backdrop-blur-[2px]"
+                    [ngClass]="plan.allowOfflineSync ? 'border-2 border-[#6AA6DA] shadow-md' : 'border-[var(--border-color)]'"
+                  >
+                    <div class="space-y-4">
+                      <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-bold text-xl">{{ plan.nameAr }}</h3>
+                        @if (plan.isTrialPlan) {
+                          <span class="px-3 py-1 rounded-full bg-[#E1E5AC] text-[#000000] text-xs font-bold">
+                            مجانية
+                          </span>
+                        } @else if (plan.allowOfflineSync) {
+                          <span class="px-3 py-1 rounded-full bg-[#6AA6DA] text-[#000000] text-xs font-bold">
+                            الأكثر طلباً
+                          </span>
+                        }
+                      </div>
+
+                      <div>
+                        <span class="text-4xl font-extrabold">
+                          {{ plan.price === 0 ? 'مجاناً' : (plan.price | number:'1.0-2') }}
+                        </span>
+                        @if (plan.price > 0) {
+                          <span class="text-sm font-bold mr-1">{{ plan.currency }}</span>
+                        }
+                        <div class="text-xs text-[var(--text-muted)] mt-1">لمدة {{ plan.durationDays }} يوم</div>
+                      </div>
+
+                      <p class="text-sm text-[var(--text-secondary)] leading-relaxed">{{ plan.descriptionAr }}</p>
+
+                      <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                        <div class="rounded-xl bg-[var(--surface-muted)] p-2">فروع<div class="font-bold text-sm mt-0.5">{{ plan.maxBranches }}</div></div>
+                        <div class="rounded-xl bg-[var(--surface-muted)] p-2">مستخدمين<div class="font-bold text-sm mt-0.5">{{ plan.maxUsers }}</div></div>
+                        <div class="rounded-xl bg-[var(--surface-muted)] p-2">أجهزة<div class="font-bold text-sm mt-0.5">{{ plan.maxDevices }}</div></div>
+                      </div>
+
+                      <ul class="space-y-2 text-sm text-[var(--text-secondary)] pt-1">
+                        @for (f of plan.features; track f) {
+                          <li class="flex items-start gap-2">
+                            <span class="font-bold" [ngClass]="session.theme() === 'dark' ? 'text-[#6AA6DA]' : 'text-[#2B6CA3]'">✓</span>
+                            <span>{{ f }}</span>
+                          </li>
+                        }
+                      </ul>
+                    </div>
+
+                    <a
+                      routerLink="/register"
+                      class="w-full text-center py-3 rounded-full text-sm font-bold transition"
+                      [ngClass]="
+                        plan.isTrialPlan
+                          ? 'bg-[#E1E5AC] text-[#000000] hover:opacity-90'
+                          : 'bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000]'
+                      "
+                    >
+                      {{ plan.isTrialPlan ? 'ابدأ تجربتك المجانية' : 'اشترك الآن' }}
+                    </a>
+                  </div>
+                }
+              </div>
+            </div>
+          </section>
+        }
+      </div>
 
       <!-- ================= 5. EDITABLE FOOTER ================= -->
-      <footer class="bg-[#000000] text-[#FBFBF8] pt-14 pb-8">
+      <footer class="bg-[#10161E] text-[#FBFBF8] border-t border-white/10 pt-14 pb-8">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
             <!-- Brand -->
