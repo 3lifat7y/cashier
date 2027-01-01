@@ -64,82 +64,148 @@ const DEFAULT_SERVICES: ServiceDefinition[] = [
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   template: `
-    <div class="min-h-screen bg-[var(--app-bg)] text-[var(--text-primary)] flex items-center justify-center p-4">
-      <div class="w-full max-w-2xl space-y-5">
-        <div class="text-center space-y-2">
-          <a routerLink="/" class="inline-flex items-center gap-2.5">
-            <span class="w-10 h-10 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-center font-bold text-xl">
-              C
-            </span>
-            <span class="font-bold text-2xl tracking-tight">cashier</span>
+    <div
+      class="min-h-screen min-h-[100svh] bg-[var(--app-bg)] text-[var(--text-primary)] flex flex-col justify-center px-4 sm:px-6 py-8 sm:py-12"
+      dir="rtl"
+    >
+      <div class="w-full max-w-3xl mx-auto space-y-5">
+        <!-- Top Actions: Back to Home on Right + Dark Mode Toggle on Left -->
+        <div class="flex items-center justify-between gap-3">
+          <a
+            routerLink="/"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-card)] text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-mist)] transition shadow-sm"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+            <span>العودة للصفحة الرئيسية</span>
           </a>
-          <p class="text-xs text-[var(--text-secondary)]">أنشئ حسابك في 3 خطوات وابدأ باستخدام الكاشير فوراً</p>
+
+          <button
+            type="button"
+            (click)="session.toggleTheme()"
+            class="w-10 h-10 rounded-full flex items-center justify-center border border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-mist)] transition shadow-sm cursor-pointer"
+            [attr.aria-label]="session.theme() === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'"
+            [attr.title]="session.theme() === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'"
+          >
+            @if (session.theme() === 'dark') {
+              <svg class="w-5 h-5 text-[#E1E5AC]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4" />
+                <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+              </svg>
+            } @else {
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+              </svg>
+            }
+          </button>
         </div>
 
-        <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--surface-card)] p-6 sm:p-8 space-y-6">
+        <!-- Main Card -->
+        <div
+          class="rounded-3xl border border-[var(--border-color)] bg-[var(--surface-card)] p-7 sm:p-10 md:p-12 space-y-7 shadow-sm"
+        >
+          <!-- Arabic Brand Heading -->
+          <div class="text-center space-y-2.5">
+            <a routerLink="/" class="inline-block text-4xl sm:text-5xl font-extrabold text-[var(--text-primary)] select-none">
+              كاشير
+            </a>
+            <h1 class="text-xl sm:text-2xl font-bold text-[var(--text-primary)]">إنشاء حساب جديد</h1>
+            <p class="text-sm sm:text-base text-[var(--text-secondary)]">
+              أنشئ حسابك بسهولة في خطوات بسيطة وابدأ بإدارة محلك مع كاشير
+            </p>
+          </div>
+
           <!-- Stepper (4 Stages: Data -> Business -> Cashier Details -> Plan & Payment) -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs sm:text-sm">
             @for (label of stepLabels; track label; let idx = $index) {
               <div
-                class="rounded-xl border px-2.5 py-2.5 text-center font-semibold transition"
-                [class.border-[var(--accent)]]="step() === idx + 1"
-                [class.bg-[var(--accent)]]="step() === idx + 1"
-                [class.text-[var(--accent-text)]]="step() === idx + 1"
-                [class.border-[var(--status-success)]]="step() > idx + 1"
-                [class.text-[var(--status-success)]]="step() > idx + 1"
-                [class.bg-[var(--surface-muted)]]="step() !== idx + 1"
-                [class.border-[var(--border-color)]]="step() < idx + 1"
-                [class.text-[var(--text-muted)]]="step() < idx + 1"
+                class="rounded-2xl border px-3 py-3 text-center font-bold transition flex items-center justify-center gap-1.5"
+                [ngClass]="
+                  step() === idx + 1
+                    ? 'bg-[#6AA6DA] border-[#6AA6DA] text-[#000000] shadow-sm'
+                    : step() > idx + 1
+                      ? 'bg-[#E1E5AC] border-[#C8CE83] text-[#000000]'
+                      : 'bg-[var(--surface-muted)] border-[var(--border-color)] text-[var(--text-muted)]'
+                "
               >
-                {{ idx + 1 }}. {{ label }}
+                @if (step() > idx + 1) {
+                  <span>✓</span>
+                } @else {
+                  <span>{{ idx + 1 }}.</span>
+                }
+                <span>{{ label }}</span>
               </div>
             }
           </div>
 
           @if (errorMessage()) {
-            <div class="rounded-xl border border-[var(--status-danger)] bg-[var(--status-danger)]/10 px-3.5 py-2.5 text-xs text-[var(--status-danger)]">
+            <div
+              class="rounded-2xl border border-[var(--status-danger)] bg-[var(--status-danger)]/10 px-4 py-3 text-sm font-medium text-[var(--status-danger)]"
+            >
               {{ errorMessage() }}
             </div>
           }
 
-          <form [formGroup]="form" (ngSubmit)="onNextOrSubmit()" class="space-y-5">
+          <form [formGroup]="form" (ngSubmit)="onNextOrSubmit()" class="space-y-6">
             <!-- Step 1: User Data -->
             @if (step() === 1) {
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="space-y-1.5">
-                  <label class="block text-xs font-medium text-[var(--text-secondary)]">الاسم الكامل *</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="space-y-2">
+                  <label class="block text-sm font-semibold text-[var(--text-primary)]">الاسم الكامل *</label>
                   <input
                     type="text"
                     formControlName="fullName"
                     placeholder="مثال: أحمد محمد"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)] text-sm focus:outline-none focus:border-[var(--accent)]"
+                    class="w-full px-4 py-3.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-muted)] text-base text-[var(--text-primary)] focus:outline-none focus:border-[#6AA6DA] transition"
                   />
                 </div>
-                <div class="space-y-1.5">
-                  <label class="block text-xs font-medium text-[var(--text-secondary)]">رقم الهاتف *</label>
+                <div class="space-y-2">
+                  <label class="block text-sm font-semibold text-[var(--text-primary)]">رقم الهاتف *</label>
                   <input
                     type="tel"
                     formControlName="phoneNumber"
                     placeholder="01012345678"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)] text-sm focus:outline-none focus:border-[var(--accent)]"
+                    dir="ltr"
+                    class="w-full px-4 py-3.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-muted)] text-base text-right text-[var(--text-primary)] focus:outline-none focus:border-[#6AA6DA] transition"
                   />
                 </div>
-                <div class="space-y-1.5">
-                  <label class="block text-xs font-medium text-[var(--text-secondary)]">كلمة المرور *</label>
-                  <input
-                    type="password"
-                    formControlName="password"
-                    placeholder="6 أحرف على الأقل"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)] text-sm focus:outline-none focus:border-[var(--accent)]"
-                  />
+                <div class="space-y-2">
+                  <label class="block text-sm font-semibold text-[var(--text-primary)]">كلمة المرور *</label>
+                  <div class="relative">
+                    <input
+                      [type]="showPassword() ? 'text' : 'password'"
+                      formControlName="password"
+                      placeholder="6 أحرف على الأقل"
+                      class="w-full pl-12 pr-4 py-3.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-muted)] text-base text-[var(--text-primary)] focus:outline-none focus:border-[#6AA6DA] transition"
+                    />
+                    <button
+                      type="button"
+                      (click)="showPassword.set(!showPassword())"
+                      class="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                      [attr.aria-label]="showPassword() ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'"
+                    >
+                      @if (showPassword()) {
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.58 10.58A2 2 0 0013.42 13.42M9.88 5.09A10.94 10.94 0 0112 5c4.5 0 8.27 2.94 9.54 7a10.97 10.97 0 01-2.16 3.56M6.61 6.61A10.97 10.97 0 002.46 12c1.27 4.06 5.04 7 9.54 7 1.38 0 2.71-.27 3.92-.76" />
+                        </svg>
+                      } @else {
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M2.46 12C3.73 7.94 7.5 5 12 5s8.27 2.94 9.54 7c-1.27 4.06-5.04 7-9.54 7s-8.27-2.94-9.54-7z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      }
+                    </button>
+                  </div>
                 </div>
-                <div class="space-y-1.5">
-                  <label class="block text-xs font-medium text-[var(--text-secondary)]">البريد الإلكتروني (اختياري)</label>
+                <div class="space-y-2">
+                  <label class="block text-sm font-semibold text-[var(--text-primary)]">البريد الإلكتروني (اختياري)</label>
                   <input
                     type="email"
                     formControlName="email"
                     placeholder="owner@store.com"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)] text-sm focus:outline-none focus:border-[var(--accent)]"
+                    dir="ltr"
+                    class="w-full px-4 py-3.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-muted)] text-base text-right text-[var(--text-primary)] focus:outline-none focus:border-[#6AA6DA] transition"
                   />
                 </div>
               </div>
@@ -147,32 +213,37 @@ const DEFAULT_SERVICES: ServiceDefinition[] = [
 
             <!-- Step 2: Business Type Selection -->
             @if (step() === 2) {
-              <div class="space-y-3">
-                <p class="text-xs text-[var(--text-secondary)]">اختر المجال الذي تريد تشغيله الآن:</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-4">
+                <p class="text-sm font-medium text-[var(--text-secondary)]">اختر المجال الذي تريد تشغيله الآن:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   @for (service of services(); track service.key) {
                     <button
                       type="button"
                       [disabled]="!service.isAvailable"
                       (click)="selectService(service.key)"
-                      class="text-right rounded-xl border p-4 space-y-1.5 transition"
-                      [class.border-[var(--accent)]]="form.controls.businessType.value === service.key && service.isAvailable"
-                      [class.bg-[var(--surface-muted)]]="form.controls.businessType.value === service.key || !service.isAvailable"
-                      [class.border-[var(--border-color)]]="form.controls.businessType.value !== service.key || !service.isAvailable"
-                      [class.opacity-60]="!service.isAvailable"
-                      [class.cursor-not-allowed]="!service.isAvailable"
+                      class="text-right rounded-2xl border p-5 space-y-2 transition"
+                      [ngClass]="
+                        form.controls.businessType.value === service.key && service.isAvailable
+                          ? 'border-2 border-[#6AA6DA] bg-[var(--surface-muted)] shadow-sm cursor-pointer'
+                          : service.isAvailable
+                            ? 'border-[var(--border-strong)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] cursor-pointer'
+                            : 'border-[var(--border-color)] bg-[var(--surface-muted)]/60 opacity-65 cursor-not-allowed'
+                      "
                     >
-                      <div class="flex items-center justify-between gap-2">
-                        <span class="font-bold text-sm">{{ service.nameAr }}</span>
+                      <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-base text-[var(--text-primary)]">{{ service.nameAr }}</span>
                         <span
-                          class="text-xs font-medium"
-                          [class.text-[var(--status-success)]]="service.isAvailable"
-                          [class.text-[var(--text-muted)]]="!service.isAvailable"
+                          class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold"
+                          [ngClass]="
+                            service.isAvailable
+                              ? 'bg-[#E1E5AC] text-[#000000]'
+                              : 'bg-[var(--surface-mist)] text-[var(--text-muted)]'
+                          "
                         >
-                          {{ service.isAvailable ? 'متاح' : 'قريباً' }}
+                          {{ service.isAvailable ? 'متاح الآن' : 'قريباً' }}
                         </span>
                       </div>
-                      <p class="text-xs text-[var(--text-secondary)] leading-relaxed">{{ service.descriptionAr }}</p>
+                      <p class="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">{{ service.descriptionAr }}</p>
                     </button>
                   }
                 </div>
@@ -181,35 +252,39 @@ const DEFAULT_SERVICES: ServiceDefinition[] = [
 
             <!-- Step 3: Cashier / Store Details -->
             @if (step() === 3) {
-              <div class="space-y-4">
-                <div class="rounded-xl border border-[var(--accent)] bg-[var(--surface-muted)] p-3.5 text-xs leading-relaxed">
+              <div class="space-y-5">
+                <div
+                  class="rounded-2xl border border-[#6AA6DA] px-4 py-3.5 text-sm leading-relaxed"
+                  [ngClass]="session.theme() === 'dark' ? 'bg-[#E1E5AC]/15 text-[#FBFBF8]' : 'bg-[#E1E5AC]/40 text-[#000000]'"
+                >
                   <strong>ملاحظة:</strong> اسم الكاشير اللي هتكتبه هنا هيتطبق تلقائياً في السيستم كله (عنوان المتصفح، الهيدر، الفواتير، الطباعة، والإعدادات).
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div class="space-y-1.5 sm:col-span-2">
-                    <label class="block text-xs font-medium text-[var(--text-secondary)]">اسم الكاشير / المحل *</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div class="space-y-2 sm:col-span-2">
+                    <label class="block text-sm font-semibold text-[var(--text-primary)]">اسم الكاشير / المحل *</label>
                     <input
                       type="text"
                       formControlName="storeName"
                       placeholder="مثال: سوبر ماركت النور"
-                      class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)] text-sm font-semibold focus:outline-none focus:border-[var(--accent)]"
+                      class="w-full px-4 py-3.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-muted)] text-base font-semibold text-[var(--text-primary)] focus:outline-none focus:border-[#6AA6DA] transition"
                     />
                   </div>
-                  <div class="space-y-1.5">
-                    <label class="block text-xs font-medium text-[var(--text-secondary)]">هاتف المحل (اختياري)</label>
+                  <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-[var(--text-primary)]">هاتف المحل (اختياري)</label>
                     <input
                       type="tel"
                       formControlName="storePhone"
                       placeholder="01099998888"
-                      class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)] text-sm focus:outline-none focus:border-[var(--accent)]"
+                      dir="ltr"
+                      class="w-full px-4 py-3.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-muted)] text-base text-right text-[var(--text-primary)] focus:outline-none focus:border-[#6AA6DA] transition"
                     />
                   </div>
-                  <div class="space-y-1.5">
-                    <label class="block text-xs font-medium text-[var(--text-secondary)]">العملة</label>
+                  <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-[var(--text-primary)]">العملة</label>
                     <select
                       formControlName="currency"
-                      class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)] text-sm focus:outline-none focus:border-[var(--accent)]"
+                      class="w-full px-4 py-3.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-muted)] text-base text-[var(--text-primary)] focus:outline-none focus:border-[#6AA6DA] transition"
                     >
                       <option value="EGP">جنيه مصري (EGP)</option>
                       <option value="SAR">ريال سعودي (SAR)</option>
@@ -217,22 +292,22 @@ const DEFAULT_SERVICES: ServiceDefinition[] = [
                       <option value="USD">دولار (USD)</option>
                     </select>
                   </div>
-                  <div class="space-y-1.5 sm:col-span-2">
-                    <label class="block text-xs font-medium text-[var(--text-secondary)]">العنوان (اختياري)</label>
+                  <div class="space-y-2 sm:col-span-2">
+                    <label class="block text-sm font-semibold text-[var(--text-primary)]">العنوان (اختياري)</label>
                     <input
                       type="text"
                       formControlName="address"
                       placeholder="المدينة / الشارع"
-                      class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)] text-sm focus:outline-none focus:border-[var(--accent)]"
+                      class="w-full px-4 py-3.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-muted)] text-base text-[var(--text-primary)] focus:outline-none focus:border-[#6AA6DA] transition"
                     />
                   </div>
-                  <div class="space-y-1.5 sm:col-span-2">
-                    <label class="block text-xs font-medium text-[var(--text-secondary)]">رسالة أسفل الفاتورة (اختياري)</label>
+                  <div class="space-y-2 sm:col-span-2">
+                    <label class="block text-sm font-semibold text-[var(--text-primary)]">رسالة أسفل الفاتورة (اختياري)</label>
                     <input
                       type="text"
                       formControlName="receiptFooter"
                       placeholder="شكراً لزيارتكم"
-                      class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)] text-sm focus:outline-none focus:border-[var(--accent)]"
+                      class="w-full px-4 py-3.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-muted)] text-base text-[var(--text-primary)] focus:outline-none focus:border-[#6AA6DA] transition"
                     />
                   </div>
                 </div>
@@ -240,12 +315,12 @@ const DEFAULT_SERVICES: ServiceDefinition[] = [
             }
 
             <!-- Actions -->
-            <div class="pt-4 border-t border-[var(--border-color)] flex items-center justify-between gap-3">
+            <div class="pt-5 border-t border-[var(--border-color)] flex items-center justify-between gap-3">
               <button
                 type="button"
                 (click)="prevStep()"
                 [class.invisible]="step() === 1"
-                class="px-4 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--surface-muted)] text-xs font-medium hover:bg-[var(--surface-hover)] transition"
+                class="px-6 py-3 rounded-full border border-[var(--border-strong)] bg-[var(--surface-muted)] text-sm font-bold text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition cursor-pointer"
               >
                 السابق
               </button>
@@ -253,7 +328,7 @@ const DEFAULT_SERVICES: ServiceDefinition[] = [
               <button
                 type="submit"
                 [disabled]="loading()"
-                class="px-6 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold hover:opacity-90 disabled:opacity-60 transition"
+                class="px-8 py-3.5 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-sm sm:text-base font-bold shadow-sm disabled:opacity-60 transition cursor-pointer"
               >
                 {{
                   step() < 3
@@ -266,9 +341,15 @@ const DEFAULT_SERVICES: ServiceDefinition[] = [
             </div>
           </form>
 
-          <div class="text-center text-xs text-[var(--text-secondary)]">
-            لديك حساب بالفعل؟
-            <a routerLink="/login" class="font-bold text-[var(--accent)] hover:underline mr-1">تسجيل الدخول</a>
+          <div class="pt-4 border-t border-[var(--border-color)] flex items-center justify-center gap-2 text-sm text-[var(--text-secondary)]">
+            <span>لديك حساب بالفعل؟</span>
+            <a
+              routerLink="/login"
+              class="font-bold hover:underline"
+              [ngClass]="session.theme() === 'dark' ? 'text-[#6AA6DA]' : 'text-[#2B6CA3]'"
+            >
+              تسجيل الدخول
+            </a>
           </div>
         </div>
       </div>
@@ -278,7 +359,7 @@ const DEFAULT_SERVICES: ServiceDefinition[] = [
 export class RegisterWizardComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(PlatformApiService);
-  private readonly session = inject(PlatformSessionService);
+  readonly session = inject(PlatformSessionService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -287,6 +368,7 @@ export class RegisterWizardComponent implements OnInit {
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly services = signal<ServiceDefinition[]>(DEFAULT_SERVICES);
+  readonly showPassword = signal(false);
 
   readonly form = this.fb.nonNullable.group({
     fullName: ['', [Validators.required, Validators.minLength(2)]],
@@ -302,7 +384,7 @@ export class RegisterWizardComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.session.applyDocumentTitle(null);
+    this.session.applyDocumentTitle('كاشير');
     const serviceParam = this.route.snapshot.queryParamMap.get('service');
     if (serviceParam) {
       this.form.controls.businessType.setValue(serviceParam);
