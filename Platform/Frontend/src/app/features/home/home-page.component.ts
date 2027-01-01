@@ -73,37 +73,74 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
   imports: [CommonModule, RouterLink, DecimalPipe],
   template: `
     <div class="min-h-screen bg-[var(--app-bg)] text-[var(--text-primary)] scroll-smooth" dir="rtl">
-      <!-- ================= TRANSPARENT FLOATING NAVBAR ================= -->
-      <header
-        class="fixed top-0 inset-x-0 z-40 transition-colors duration-200"
-        [ngClass]="
-          isScrolled()
-            ? 'bg-[var(--surface-card)]/95 backdrop-blur border-b border-[var(--border-color)] shadow-sm'
-            : 'bg-transparent border-b border-transparent'
-        "
-      >
-        <div class="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4">
-          <!-- Brand Wordmark Only (Larger Arabic "كاشير", No Logo Box) -->
+      <!-- ================= WHITE CAPSULE FLOATING NAVBAR ================= -->
+      <header class="fixed top-3.5 sm:top-5 inset-x-0 z-40 px-3 sm:px-6">
+        <nav
+          class="max-w-7xl mx-auto h-16 sm:h-[68px] rounded-full bg-[#FBFBF8]/96 backdrop-blur-md border border-[#DBE3E9] px-5 sm:px-7 flex items-center justify-between gap-3 transition-shadow duration-200"
+          [ngClass]="isScrolled() ? 'shadow-xl' : 'shadow-md'"
+        >
+          <!-- Brand Wordmark (Compact Arabic "كاشير") -->
           <a
-            routerLink="/"
-            class="text-4xl sm:text-5xl font-extrabold leading-none select-none"
-            [ngClass]="isScrolled() ? 'text-[var(--text-primary)]' : 'text-[#FBFBF8] drop-shadow-sm'"
+            href="#hero"
+            (click)="setActive('hero')"
+            class="text-2xl sm:text-[26px] font-extrabold text-[#000000] leading-none select-none shrink-0"
           >
             {{ siteSettings().platformName || 'كاشير' }}
           </a>
 
-          <!-- Actions: Sun/Moon Icon + Sleek Login & Register Buttons -->
-          <div class="flex items-center gap-2.5 sm:gap-3">
+          <!-- Center Nav Links (Desktop) -->
+          <div class="hidden lg:flex items-center gap-6 text-sm">
+            <a
+              href="#hero"
+              (click)="setActive('hero')"
+              class="pb-1 border-b-2 transition whitespace-nowrap"
+              [ngClass]="activeSection() === 'hero' ? 'font-bold text-[#000000] border-[#6AA6DA]' : 'font-medium text-[#3E4C59] border-transparent hover:text-[#000000]'"
+            >
+              الرئيسية
+            </a>
+            <a
+              href="#about"
+              (click)="setActive('about')"
+              class="pb-1 border-b-2 transition whitespace-nowrap"
+              [ngClass]="activeSection() === 'about' ? 'font-bold text-[#000000] border-[#6AA6DA]' : 'font-medium text-[#3E4C59] border-transparent hover:text-[#000000]'"
+            >
+              من نحن
+            </a>
+            <a
+              href="#services"
+              (click)="setActive('services')"
+              class="pb-1 border-b-2 transition whitespace-nowrap"
+              [ngClass]="activeSection() === 'services' ? 'font-bold text-[#000000] border-[#6AA6DA]' : 'font-medium text-[#3E4C59] border-transparent hover:text-[#000000]'"
+            >
+              اختر مجالك
+            </a>
+            @if (plans().length > 0) {
+              <a
+                href="#plans"
+                (click)="setActive('plans')"
+                class="pb-1 border-b-2 transition whitespace-nowrap"
+                [ngClass]="activeSection() === 'plans' ? 'font-bold text-[#000000] border-[#6AA6DA]' : 'font-medium text-[#3E4C59] border-transparent hover:text-[#000000]'"
+              >
+                الباقات
+              </a>
+            }
+            <a
+              href="#footer"
+              (click)="setActive('footer')"
+              class="pb-1 border-b-2 transition whitespace-nowrap"
+              [ngClass]="activeSection() === 'footer' ? 'font-bold text-[#000000] border-[#6AA6DA]' : 'font-medium text-[#3E4C59] border-transparent hover:text-[#000000]'"
+            >
+              تواصل معنا
+            </a>
+          </div>
+
+          <!-- Actions: Sun/Moon Circle + Outlined Login + Primary CTA -->
+          <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <!-- Theme Toggle (Sun / Moon Icon Only) -->
             <button
               type="button"
               (click)="session.toggleTheme()"
-              class="w-10 h-10 rounded-full flex items-center justify-center border transition hover:scale-105 cursor-pointer"
-              [ngClass]="
-                isScrolled()
-                  ? 'border-[var(--border-color)] bg-[var(--surface-muted)] text-[var(--text-primary)]'
-                  : 'border-white/35 bg-black/30 text-[#FBFBF8] hover:bg-black/50 backdrop-blur-sm'
-              "
+              class="w-10 h-10 rounded-full flex items-center justify-center bg-[#EFF3F6] border border-[#DBE3E9] text-[#000000] hover:bg-[#DBE3E9] transition cursor-pointer"
               [attr.aria-label]="session.theme() === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'"
               [attr.title]="session.theme() === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'"
             >
@@ -125,42 +162,37 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
               @if (session.user()?.role === 'SuperAdmin') {
                 <a
                   routerLink="/admin"
-                  class="px-4 py-2 rounded-full bg-[var(--accent-pear)] text-[#000000] text-xs sm:text-sm font-bold shadow-sm hover:opacity-90"
+                  class="px-4 py-2 rounded-full bg-[#E1E5AC] text-[#000000] text-xs sm:text-sm font-bold hover:opacity-90 whitespace-nowrap"
                 >
                   لوحة الأدمن
                 </a>
               }
               <a
                 [routerLink]="session.hasActiveSubscription() ? '/dashboard' : '/plans'"
-                class="px-5 py-2.5 rounded-full bg-[var(--accent)] text-[#000000] text-xs sm:text-sm font-bold shadow-sm hover:bg-[var(--accent-hover)]"
+                class="px-5 py-2.5 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-xs sm:text-sm font-bold shadow-sm whitespace-nowrap"
               >
                 {{ session.hasActiveSubscription() ? ('دخول ' + session.storeName()) : 'إتمام الاشتراك' }}
               </a>
             } @else {
               <a
                 routerLink="/login"
-                class="px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold border transition"
-                [ngClass]="
-                  isScrolled()
-                    ? 'border-[var(--border-strong)] bg-transparent text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'
-                    : 'border-white/50 bg-black/30 text-[#FBFBF8] hover:bg-black/50 backdrop-blur-sm'
-                "
+                class="px-4 sm:px-5 py-2 rounded-full bg-white border border-[#DBE3E9] text-[#000000] text-xs sm:text-sm font-bold hover:bg-[#EFF3F6] transition whitespace-nowrap"
               >
                 تسجيل الدخول
               </a>
               <a
                 routerLink="/register"
-                class="px-4 sm:px-6 py-2 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-xs sm:text-sm font-bold shadow-sm transition"
+                class="px-4 sm:px-6 py-2.5 rounded-full bg-[#6AA6DA] hover:bg-[#4C8DC6] text-[#000000] text-xs sm:text-sm font-bold shadow-sm transition whitespace-nowrap"
               >
                 إنشاء حساب
               </a>
             }
           </div>
-        </div>
+        </nav>
       </header>
 
       <!-- ================= 1. HERO SECTION (Full Screen Height + Black Overlay + Centered Content) ================= -->
-      <section class="relative min-h-screen min-h-[100svh] flex items-center justify-center overflow-hidden">
+      <section id="hero" class="relative min-h-screen min-h-[100svh] flex items-center justify-center overflow-hidden">
         <!-- Background Image -->
         <img
           src="/images/hero-warehouse.jpg"
@@ -528,7 +560,7 @@ const FALLBACK_FOOTER_LINKS: FooterLink[] = [
       }
 
       <!-- ================= 5. EDITABLE FOOTER ================= -->
-      <footer class="bg-[#10161E] text-[#FBFBF8] border-t border-white/10 pt-14 pb-8">
+      <footer id="footer" class="bg-[#10161E] text-[#FBFBF8] border-t border-white/10 pt-14 pb-8">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
             <!-- Brand -->
@@ -595,6 +627,7 @@ export class HomePageComponent implements OnInit {
   readonly services = signal<ServiceDefinition[]>(FALLBACK_SERVICES);
   readonly plans = signal<SubscriptionPlan[]>([]);
   readonly isScrolled = signal(false);
+  readonly activeSection = signal<'hero' | 'about' | 'services' | 'plans' | 'footer'>('hero');
 
   readonly siteSettings = signal<GeneralSettings>({
     platformName: 'كاشير',
@@ -618,7 +651,22 @@ export class HomePageComponent implements OnInit {
 
   @HostListener('window:scroll')
   onScroll(): void {
-    this.isScrolled.set(window.scrollY > 40);
+    const y = window.scrollY;
+    this.isScrolled.set(y > 40);
+
+    const probe = y + 180;
+    const ids: Array<'footer' | 'plans' | 'services' | 'about' | 'hero'> = ['footer', 'plans', 'services', 'about', 'hero'];
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el && el.offsetTop <= probe) {
+        this.activeSection.set(id);
+        break;
+      }
+    }
+  }
+
+  setActive(section: 'hero' | 'about' | 'services' | 'plans' | 'footer'): void {
+    this.activeSection.set(section);
   }
 
   ngOnInit(): void {
